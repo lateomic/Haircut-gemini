@@ -30,6 +30,15 @@
 
   var CYAN = ['#e7fdff', '#00f0ff', '#067888'];
   var PINK = ['#ffd6ea', '#ff2a85', '#8d1248'];
+  /* Positions matched to spawn-end.webp (1920×1080) so the cutouts
+     replace the final cinema frame without a jump. */
+  var CLIP = {
+    p1: { x: 432, y: 176, h: 640 },
+    p2: { x: 1254, y: 238, h: 580 }
+  };
+  var video = root.querySelector('.arena-intro-video');
+  var replayBtn = root.querySelector('[data-replay]');
+  var suppressTime = false;
 
   function parsePair(value, fallback) {
     if (!value) return fallback;
@@ -154,23 +163,15 @@
     var dh;
 
     if (!narrow) {
+      /* Same framing as object-fit: cover; object-position: center center. */
       scale = Math.max(vw / SRC_W, vh / SRC_H);
       dw = SRC_W * scale;
       dh = SRC_H * scale;
       imgLeft = (vw - dw) / 2;
       imgTop = (vh - dh) / 2;
-      if (locked) {
-        var panel = root.querySelector('[data-loadout="' + locked + '"]');
-        if (panel && !panel.hasAttribute('hidden')) {
-          var panelTop = panel.getBoundingClientRect().top - rect.top;
-          var footNow = imgTop + anchorImg.p1.y * dh;
-          var desiredFoot = panelTop - 86;
-          if (footNow > desiredFoot) imgTop -= footNow - desiredFoot;
-        }
-      }
     } else {
-      var viewFrom = 0.15;
-      var viewTo = 0.85;
+      var viewFrom = 0.12;
+      var viewTo = 0.95;
       scale = vw / ((viewTo - viewFrom) * SRC_W);
       dw = SRC_W * scale;
       dh = SRC_H * scale;
@@ -178,23 +179,21 @@
       var stageTop = rect.top;
       var pick = root.querySelector('.arena__pick');
       var obstacleTop = vh - 12;
-      if (pick && pick.offsetParent !== null && !locked) {
-        obstacleTop = Math.min(obstacleTop, pick.getBoundingClientRect().top - stageTop);
-      }
-      if (locked) {
+      var phaseNow = root.getAttribute('data-phase');
+      if (phaseNow === 'live' && locked) {
         var openPanel = root.querySelector('[data-loadout="' + locked + '"]');
         if (openPanel && !openPanel.hasAttribute('hidden')) {
           obstacleTop = Math.min(obstacleTop, openPanel.getBoundingClientRect().top - stageTop);
         }
+      } else if (pick && pick.offsetParent !== null) {
+        obstacleTop = Math.min(obstacleTop, pick.getBoundingClientRect().top - stageTop);
       }
-      var imageBottom = obstacleTop - 2;
+      var imageBottom = obstacleTop - 4;
       imgTop = imageBottom - dh;
-      var footNow = imgTop + anchorImg.p1.y * dh;
-      var maxFoot = obstacleTop - 54;
+      var footSrc = (CLIP.p1.y + CLIP.p1.h * 0.992) / SRC_H * dh;
+      var footNow = imgTop + footSrc;
+      var maxFoot = obstacleTop - 36;
       if (footNow > maxFoot) imgTop -= footNow - maxFoot;
-      var minFoot = contentTopLimit() + Math.min(210, vh * 0.26);
-      footNow = imgTop + anchorImg.p1.y * dh;
-      if (footNow < minFoot) imgTop += minFoot - footNow;
     }
 
     root.classList.toggle('is-narrow', narrow);
@@ -203,44 +202,31 @@
     bg.style.height = dh + 'px';
     bg.style.left = imgLeft + 'px';
     bg.style.top = imgTop + 'px';
-
-    function anchorPoint(imgPos) {
-      return {
-        x: imgLeft + imgPos.x * dw,
-        y: imgTop + imgPos.y * dh
-      };
+    if (video) {
+      video.style.width = dw + 'px';
+      video.style.height = dh + 'px';
+      video.style.left = imgLeft + 'px';
+      video.style.top = imgTop + 'px';
     }
-
-    anchors.p1 = anchorPoint(anchorImg.p1);
-    anchors.p2 = anchorPoint(anchorImg.p2);
-
-    var gap = Math.abs(anchors.p2.x - anchors.p1.x);
-    var topLimit = contentTopLimit() + (locked ? 48 : 4);
-    var bottomLimit = contentBottomLimit();
 
     fighterEls().forEach(function (fighter) {
       var id = fighter.getAttribute('data-fighter');
-      var anchor = anchors[id];
-      if (!anchor) return;
+      var clip = CLIP[id];
+      if (!clip) return;
       var footX = parseFloat(fighter.getAttribute('data-foot-x')) || 0.5;
-      var footY = parseFloat(fighter.getAttribute('data-foot-y')) || 0.99;
+      var footY = parseFloat(fighter.getAttribute('data-foot-y')) || 0.992;
       var img = fighter.querySelector('img');
       var naturalW = img && img.naturalWidth ? img.naturalWidth : (id === 'p2' ? 337 : 480);
       var naturalH = img && img.naturalHeight ? img.naturalHeight : (id === 'p2' ? 1120 : 1200);
-      var aspect = naturalW / naturalH;
-      var desired = narrow ? vh * 0.46 : Math.min(vh * 0.5, 520);
-      var maxH = (anchor.y - topLimit) / footY;
-      var h = Math.max(96, Math.min(desired, maxH));
-      if (anchor.y > bottomLimit - 4) {
-        h = Math.min(h, Math.max(96, (bottomLimit - topLimit) * 0.92));
-      }
-      var maxW = Math.max(72, gap * (narrow ? 0.74 : 0.46));
-      if (h * aspect > maxW) h = maxW / aspect;
-      var w = h * aspect;
+      var h = clip.h / SRC_H * dh;
+      var w = h * (naturalW / naturalH);
+      var left = imgLeft + clip.x / SRC_W * dw;
+      var top = imgTop + clip.y / SRC_H * dh;
       fighter.style.width = w + 'px';
       fighter.style.height = h + 'px';
-      fighter.style.left = (anchor.x - w * footX) + 'px';
-      fighter.style.top = (anchor.y - h * footY) + 'px';
+      fighter.style.left = left + 'px';
+      fighter.style.top = top + 'px';
+      anchors[id] = { x: left + w * footX, y: top + h * footY };
     });
 
     ['p1', 'p2'].forEach(function (id) {
@@ -333,11 +319,7 @@
     ctx.setTransform(canvas.width / cssW, 0, 0, canvas.height / cssH, 0, 0);
     ctx.clearRect(0, 0, cssW, cssH);
 
-    if (!reduced && ready && now >= introUntil && root.getAttribute('data-phase') !== 'live') {
-      root.setAttribute('data-phase', 'live');
-    }
-
-    if (!reduced && ready && root.getAttribute('data-phase') === 'live') {
+    if (!reduced && root.getAttribute('data-phase') === 'live') {
       var ids = hot ? [hot] : ['p1', 'p2'];
       ids.forEach(function (id) {
         if (Math.random() < 0.55) spawnSpark(id);
@@ -368,32 +350,82 @@
     raf = window.requestAnimationFrame(tick);
   }
 
-  function playIntro() {
-    particles = [];
-    ready = false;
-    root.setAttribute('data-phase', 'boot');
+  function syncSkipLabel() {
+    if (!replayBtn) return;
+    var live = root.getAttribute('data-phase') === 'live';
+    var skip = replayBtn.getAttribute('data-label-skip') || "PASSER L'INTRO";
+    var again = replayBtn.getAttribute('data-label-replay') || "REJOUER L'INTRO";
+    replayBtn.textContent = live ? again : skip;
+  }
+
+  function handoff() {
+    if (root.getAttribute('data-phase') === 'live') return;
+    suppressTime = false;
+    root.setAttribute('data-phase', 'live');
+    root.setAttribute('data-ready', '1');
+    ready = true;
+    syncSkipLabel();
     layout();
-    if (reduced) {
-      root.setAttribute('data-ready', '1');
-      root.setAttribute('data-phase', 'live');
-      ready = true;
+    startLoop();
+    if (video) {
+      window.setTimeout(function () {
+        if (root.getAttribute('data-phase') === 'live') video.pause();
+      }, 280);
+    }
+  }
+
+  function onVideoTime() {
+    if (suppressTime || reduced || !video) return;
+    var t = video.currentTime || 0;
+    if (t >= 4 && root.getAttribute('data-phase') === 'cinema') {
+      root.setAttribute('data-phase', 'reveal');
+      syncSkipLabel();
+      if (video.muted) playLock();
+    }
+    if (t >= 5.75 && root.getAttribute('data-phase') !== 'live') handoff();
+  }
+
+  function playFromStart() {
+    if (reduced || !video) {
+      handoff();
       return;
     }
-    window.requestAnimationFrame(function () {
-      root.setAttribute('data-ready', '1');
-      root.setAttribute('data-phase', 'intro');
-      ready = true;
-      introUntil = performance.now() + 2000;
-      spawnBurst('p1', 72, 280);
-      spawnBurst('p2', 72, 280);
-      window.setTimeout(function () {
-        if (root.getAttribute('data-phase') === 'intro') {
-          spawnBurst('p1', 36, 180);
-          spawnBurst('p2', 36, 180);
+    suppressTime = true;
+    particles = [];
+    root.setAttribute('data-phase', 'cinema');
+    syncSkipLabel();
+    layout();
+    video.muted = !soundOn;
+    var begin = function () {
+      var release = function () {
+        suppressTime = false;
+        onVideoTime();
+      };
+      try { video.pause(); } catch (err) { /* already idle */ }
+      try {
+        if (video.currentTime > 0.05) {
+          video.addEventListener('seeked', function onSeek() {
+            video.removeEventListener('seeked', onSeek);
+            release();
+          });
+          video.currentTime = 0;
+        } else {
+          release();
         }
-      }, 380);
-      startLoop();
-    });
+      } catch (err) {
+        release();
+      }
+      var pending = video.play();
+      if (pending && pending.catch) {
+        pending.catch(function () {
+          video.muted = true;
+          var retry = video.play();
+          if (retry && retry.catch) retry.catch(function () { handoff(); });
+        });
+      }
+    };
+    if (video.readyState >= 1) begin();
+    else video.addEventListener('loadeddata', begin, { once: true });
   }
 
   function paintHot() {
@@ -479,8 +511,12 @@
     });
   });
 
-  var replay = root.querySelector('[data-replay]');
-  if (replay) replay.addEventListener('click', function () { playIntro(); });
+  if (replayBtn) {
+    replayBtn.addEventListener('click', function () {
+      if (root.getAttribute('data-phase') === 'live') playFromStart();
+      else handoff();
+    });
+  }
 
   var soundBtn = root.querySelector('[data-sound]');
   if (soundBtn) {
@@ -488,8 +524,15 @@
       soundOn = !soundOn;
       soundBtn.textContent = soundOn ? 'SON ON' : 'SON OFF';
       soundBtn.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
+      if (video) video.muted = !soundOn;
       if (soundOn) playHover('p1');
     });
+  }
+
+  if (video) {
+    video.addEventListener('timeupdate', onVideoTime);
+    video.addEventListener('ended', handoff);
+    video.addEventListener('error', function () { handoff(); });
   }
 
   root.querySelectorAll('[data-arcade-add]').forEach(function (btn) {
@@ -568,7 +611,8 @@
     get locked() { return locked; },
     get anchors() { return anchors; },
     lock: lock,
-    replay: playIntro,
+    replay: playFromStart,
+    skip: handoff,
     layout: layout
   };
 
@@ -579,7 +623,9 @@
   });
 
   paintHot();
-  playIntro();
+  syncSkipLabel();
+  if (reduced) handoff();
+  else playFromStart();
   window.addEventListener('resize', layout);
   if (window.ResizeObserver) {
     var observer = new ResizeObserver(function () { layout(); });

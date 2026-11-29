@@ -17,7 +17,11 @@ app.use('/assets', express.static(assetsDir, {
   index: false,
   maxAge: '1h',
   setHeaders(res, filePath) {
-    if (/\.(webp|png|jpe?g|svg)$/i.test(filePath)) {
+    if (/\.mp4$/i.test(filePath)) {
+      res.setHeader('Content-Type', 'video/mp4');
+      res.setHeader('Accept-Ranges', 'bytes');
+    }
+    if (/\.(webp|png|jpe?g|svg|mp4)$/i.test(filePath)) {
       res.setHeader('Cache-Control', 'public, max-age=86400');
     }
   }

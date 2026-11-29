@@ -69,7 +69,8 @@
 
 .arena__stage { position: absolute; inset: 0; perspective: 1400px; }
 
-.arena__bg {
+.arena__bg,
+.arena-intro-video {
   position: absolute;
   max-width: none;
   width: auto;
@@ -77,9 +78,36 @@
   user-select: none;
   pointer-events: none;
 }
-.arena.is-narrow .arena__bg {
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 14%);
-  mask-image: linear-gradient(to bottom, transparent, #000 14%);
+.arena-intro-video {
+  z-index: 5;
+  object-fit: cover;
+  object-position: center center;
+  background: #010218;
+  opacity: 1;
+}
+.arena[data-phase="live"] .arena-intro-video {
+  opacity: 0;
+  transition: opacity 250ms linear;
+}
+.arena[data-phase="cinema"] .hud,
+.arena[data-phase="cinema"] .arena__title,
+.arena[data-phase="cinema"] .arena__pick,
+.arena[data-phase="cinema"] .arena__tabs,
+.arena[data-phase="cinema"] .fighter,
+.arena[data-phase="cinema"] .pedestal-glow,
+.arena[data-phase="reveal"] .fighter,
+.arena[data-phase="reveal"] .pedestal-glow,
+.arena[data-phase="boot"] .fighter,
+.arena[data-phase="boot"] .hud,
+.arena[data-phase="boot"] .arena__title,
+.arena[data-phase="boot"] .arena__pick {
+  visibility: hidden;
+}
+.arena[data-phase="reveal"] .hud,
+.arena[data-phase="reveal"] .arena__title,
+.arena[data-phase="reveal"] .arena__pick,
+.arena[data-phase="reveal"] .arena__tabs {
+  animation: arcade-hud-in 0.48s ease both;
 }
 
 .arena__stage::after {
@@ -461,6 +489,12 @@
 .loadout__status { grid-area: status; margin: 0; color: var(--cyan); font-size: 13px; }
 .loadout__status:empty { display: none; }
 
+@keyframes arcade-hud-in {
+  0% { opacity: 0; filter: brightness(2.5); }
+  45% { opacity: 1; filter: brightness(1.55); }
+  100% { opacity: 1; filter: none; }
+}
+
 @keyframes arcade-glitch {
   0% { opacity: 0; filter: brightness(2.6) saturate(1.6); clip-path: inset(46% 0 40% 0); transform: translate3d(0, 10px, 0); }
   14% { opacity: 1; filter: brightness(1.7); clip-path: inset(8% 0 58% 0); transform: translate3d(-7px, 0, 0); }
@@ -525,8 +559,14 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .arena-intro-video { display: none !important; }
   .arena[data-phase="intro"] .fighter img,
   .hud.is-hot .hud__bar i,
-  .fighter::after { animation: none !important; }
-  .fighter img { transition: none; }
+  .fighter::after,
+  .arena[data-phase="reveal"] .hud,
+  .arena[data-phase="reveal"] .arena__title,
+  .arena[data-phase="reveal"] .arena__pick,
+  .arena[data-phase="reveal"] .arena__tabs { animation: none !important; }
+  .fighter img,
+  .arena-intro-video { transition: none; }
 }

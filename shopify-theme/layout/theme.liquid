@@ -29,6 +29,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;1,400&family=Orbitron:wght@500;700;800&family=Share+Tech+Mono&family=Space+Grotesk:wght@500;600;700&family=Syne:wght@500;600;700;800&display=swap" rel="stylesheet">
   {% if template.name == 'index' %}
+    <link rel="preload" as="image" href="{{ 'spawn-poster.webp' | asset_url }}">
     <link rel="preload" as="image" href="{{ 'arena-bg.webp' | asset_url }}">
     <link rel="preload" as="image" href="{{ 'player1-gemini.webp' | asset_url }}">
     <link rel="preload" as="image" href="{{ 'player2-gemini-one.webp' | asset_url }}">

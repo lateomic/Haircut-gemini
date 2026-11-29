@@ -22,7 +22,7 @@
   id="arena"
   class="arena"
   data-arcade
-  data-phase="boot"
+  data-phase="cinema"
   data-p1-key="gemini"
   data-p1-title="{{ section.settings.p1_title | escape }}"
   data-p1-role="{{ section.settings.p1_role | escape }}"
@@ -44,6 +44,16 @@
     data-anchor-p2="0.678,0.742"
   >
     <img class="arena__bg" src="{{ arena_bg }}" alt="" width="1920" height="1080">
+    <video
+      class="arena-intro-video"
+      playsinline
+      autoplay
+      muted
+      preload="auto"
+      poster="{{ 'spawn-poster.webp' | asset_url }}"
+    >
+      <source src="{{ 'spawn-intro.mp4' | asset_url }}" type="video/mp4">
+    </video>
     <canvas class="arena__fx" data-arcade-canvas aria-hidden="true"></canvas>
     <div class="pedestal-glow pedestal-glow--p1" data-glow="p1"></div>
     <div class="pedestal-glow pedestal-glow--p2" data-glow="p2"></div>
@@ -80,7 +90,7 @@
   </div>
 
   <div class="arena__top">
-    <button type="button" class="arcade-chip" data-replay>{{ section.settings.replay_label | escape }}</button>
+    <button type="button" class="arcade-chip" data-replay data-label-skip="{{ section.settings.skip_label | escape }}" data-label-replay="{{ section.settings.replay_label | escape }}">{{ section.settings.skip_label | escape }}</button>
     <p class="arena__title">{{ section.settings.title | escape }}</p>
     <button type="button" class="arcade-chip" data-sound aria-pressed="true">SON ON</button>
   </div>
@@ -161,8 +171,14 @@
     },
     {
       "type": "text",
+      "id": "skip_label",
+      "label": "Passer l’intro",
+      "default": "PASSER L'INTRO"
+    },
+    {
+      "type": "text",
       "id": "replay_label",
-      "label": "Bouton intro",
+      "label": "Rejouer l’intro",
       "default": "REJOUER L'INTRO"
     },
     {

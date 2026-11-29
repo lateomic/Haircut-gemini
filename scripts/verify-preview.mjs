@@ -15,7 +15,7 @@ function ok(message) {
   console.log('OK   ' + message);
 }
 
-for (const asset of ['arena-bg.webp', 'player1-gemini.webp', 'player2-gemini-one.webp']) {
+for (const asset of ['arena-bg.webp', 'player1-gemini.webp', 'player2-gemini-one.webp', 'spawn-intro.mp4', 'spawn-poster.webp', 'spawn-end.webp']) {
   const res = await fetch(base + '/assets/' + asset);
   if (res.status !== 200) fail(asset + ' HTTP ' + res.status);
   else ok(asset + ' HTTP 200');
@@ -30,9 +30,17 @@ for (let i = 1; i <= 121; i++) {
 }
 if (frameStatuses.every((status) => status === 200)) ok('121 frames HTTP 200');
 
+const rangeRes = await fetch(base + '/assets/spawn-intro.mp4', { headers: { Range: 'bytes=0-1023' } });
+const rangeType = rangeRes.headers.get('content-type') || '';
+if ((rangeRes.status === 206 || rangeRes.status === 200) && /video\/mp4/i.test(rangeType)) {
+  ok('spawn-intro.mp4 ' + rangeRes.status + ' ' + rangeType);
+} else {
+  fail('spawn-intro.mp4 range ' + rangeRes.status + ' ' + rangeType);
+}
+
 const browser = await chromium.launch({
   executablePath: process.env.CHROME_PATH || '/usr/bin/google-chrome',
-  args: ['--no-sandbox', '--disable-dev-shm-usage', '--hide-scrollbars']
+  args: ['--no-sandbox', '--disable-dev-shm-usage', '--hide-scrollbars', '--autoplay-policy=no-user-gesture-required']
 });
 
 async function settle(page, progress, minFrame, maxFrame) {
@@ -84,12 +92,66 @@ desktop.on('console', (msg) => {
 await desktop.goto(base + '/', { waitUntil: 'domcontentloaded', timeout: 60000 });
 await desktop.evaluate(() => document.fonts.ready);
 await desktop.waitForFunction(() => {
-  const arena = document.querySelector('#arena');
+  const video = document.querySelector('.arena-intro-video');
+  const phase = document.querySelector('#arena').getAttribute('data-phase');
+  return video && video.readyState >= 2 && phase === 'cinema' && video.currentTime > 0.15 && !video.seeking;
+}, { timeout: 20000 });
+await desktop.evaluate(() => new Promise((resolve) => {
+  const video = document.querySelector('.arena-intro-video');
+  video.pause();
+  video.addEventListener('seeked', () => resolve(), { once: true });
+  video.currentTime = 2.35;
+}));
+await desktop.waitForTimeout(150);
+const meltHud = await desktop.evaluate(() => getComputedStyle(document.querySelector('.hud--p1')).visibility);
+if (meltHud !== 'hidden') fail('HUD visible during voxel melt');
+else ok('HUD hidden during melt');
+await shot(desktop, 'intro_voxel_melt.png');
+await desktop.evaluate(() => {
+  const video = document.querySelector('.arena-intro-video');
+  video.currentTime = 5.85;
+});
+await desktop.waitForFunction(() => document.querySelector('#arena').getAttribute('data-phase') === 'live', { timeout: 8000 });
+await desktop.waitForFunction(() => {
   const imgs = Array.from(document.querySelectorAll('#arena .fighter img, #arena .arena__bg'));
-  return arena && arena.getAttribute('data-phase') === 'live'
-    && imgs.length === 3
-    && imgs.every((img) => img.complete && img.naturalWidth > 0);
-}, { timeout: 15000 });
+  return imgs.length === 3 && imgs.every((img) => img.complete && img.naturalWidth > 0);
+}, { timeout: 8000 });
+const placed = await desktop.evaluate(() => {
+  const bg = document.querySelector('.arena__bg').getBoundingClientRect();
+  function box(sel, expect) {
+    const r = document.querySelector(sel).getBoundingClientRect();
+    return {
+      x: (r.left - bg.left) / bg.width * 1920,
+      y: (r.top - bg.top) / bg.height * 1080,
+      h: r.height / bg.height * 1080,
+      expect
+    };
+  }
+  return {
+    p1: box('[data-fighter="p1"]', { x: 432, y: 176, h: 640 }),
+    p2: box('[data-fighter="p2"]', { x: 1254, y: 238, h: 580 })
+  };
+});
+function closeTo(name, got) {
+  const e = got.expect;
+  if (Math.abs(got.x - e.x) > 8 || Math.abs(got.y - e.y) > 8 || Math.abs(got.h - e.h) > 8) {
+    fail(name + ' off spawn-end ' + JSON.stringify(got));
+  } else ok(name + ' matches spawn-end');
+}
+closeTo('desktop P1', placed.p1);
+closeTo('desktop P2', placed.p2);
+await shot(desktop, 'intro_handoff_select.png');
+await shot(desktop, 'arcade_desktop_select.png');
+await desktop.click('[data-replay]');
+await desktop.waitForFunction(() => {
+  const video = document.querySelector('.arena-intro-video');
+  const phase = document.querySelector('#arena').getAttribute('data-phase');
+  return phase === 'cinema' && video && video.currentTime < 0.6 && video.muted === false;
+}, { timeout: 8000 });
+ok('replay restarts unmuted cinema');
+await desktop.click('[data-replay]');
+await desktop.waitForFunction(() => document.querySelector('#arena').getAttribute('data-phase') === 'live', { timeout: 8000 });
+ok('PASSER L\'INTRO hands off');
 
 const desktopAlign = await desktop.evaluate(() => {
   const stage = document.querySelector('[data-arcade-stage]').getBoundingClientRect();
@@ -267,6 +329,20 @@ mobile.on('console', (msg) => {
   if (msg.type() === 'error') mobileErrors.push(msg.text());
 });
 await mobile.goto(base + '/', { waitUntil: 'domcontentloaded', timeout: 60000 });
+await mobile.waitForFunction(() => {
+  const video = document.querySelector('.arena-intro-video');
+  const phase = document.querySelector('#arena').getAttribute('data-phase');
+  return video && video.readyState >= 2 && phase === 'cinema' && video.currentTime > 0.15 && !video.seeking;
+}, { timeout: 20000 });
+await mobile.evaluate(() => new Promise((resolve) => {
+  const video = document.querySelector('.arena-intro-video');
+  video.pause();
+  video.addEventListener('seeked', () => resolve(), { once: true });
+  video.currentTime = 2.35;
+}));
+await mobile.waitForTimeout(150);
+await shot(mobile, 'intro_mobile.png');
+await mobile.evaluate(() => { document.querySelector('.arena-intro-video').currentTime = 5.85; });
 await mobile.waitForFunction(() => {
   const arena = document.querySelector('#arena');
   const imgs = Array.from(document.querySelectorAll('#arena .fighter img, #arena .arena__bg'));
