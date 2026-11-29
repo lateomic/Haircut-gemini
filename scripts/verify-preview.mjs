@@ -132,6 +132,19 @@ const placed = await desktop.evaluate(() => {
     p2: box('[data-fighter="p2"]', { x: 1252, y: 237, h: 584 })
   };
 });
+async function badgeStack(page) {
+  return page.evaluate(() => {
+    return Array.from(document.querySelectorAll('.player-badge')).map((badge) => {
+      const pips = badge.querySelector('.hud__bar').getBoundingClientRect();
+      const role = badge.querySelector('.hud__role').getBoundingClientRect();
+      return {
+        label: badge.querySelector('.hud__player').textContent.trim(),
+        gap: role.top - pips.bottom
+      };
+    });
+  });
+}
+
 async function bladeGap(page) {
   return page.evaluate(() => {
     const badge = document.querySelector('.hud--p1.player-badge, .hud--p1');
@@ -157,8 +170,12 @@ await shot(desktop, 'intro_handoff_select.png');
 await shot(desktop, 'arcade_desktop_select.png');
 await shot(desktop, 'polish_desktop_arena.png');
 const desktopGap = await bladeGap(desktop);
-if (desktopGap < 10) fail('desktop blade clearance ' + desktopGap.toFixed(1) + 'px');
+if (desktopGap < 12) fail('desktop blade clearance ' + desktopGap.toFixed(1) + 'px');
 else ok('desktop blade clearance ' + desktopGap.toFixed(1) + 'px');
+for (const row of await badgeStack(desktop)) {
+  if (row.gap < 2) fail('desktop ' + row.label + ' subtitle overlaps pips by ' + row.gap.toFixed(1) + 'px');
+  else ok('desktop ' + row.label + ' subtitle gap ' + row.gap.toFixed(1) + 'px');
+}
 await desktop.click('[data-replay]');
 await desktop.waitForFunction(() => {
   const video = document.querySelector('.arena-intro-video');
@@ -235,7 +252,7 @@ await shot(desktop, 'arcade_desktop_p1_locked.png');
 await desktop.waitForTimeout(520);
 await shot(desktop, 'polish_desktop_p1_locked.png');
 const desktopLockedGap = await bladeGap(desktop);
-if (desktopLockedGap < 10) fail('desktop locked blade clearance ' + desktopLockedGap.toFixed(1) + 'px');
+if (desktopLockedGap < 12) fail('desktop locked blade clearance ' + desktopLockedGap.toFixed(1) + 'px');
 else ok('desktop locked blade clearance ' + desktopLockedGap.toFixed(1) + 'px');
 
 await desktop.click('[data-fighter="p2"]');
@@ -477,14 +494,18 @@ mobileChrome.badges.forEach((badge) => {
 await shot(mobile, 'arcade_mobile_select.png');
 await shot(mobile, 'polish_mobile_arena.png');
 const mobileGap = await bladeGap(mobile);
-if (mobileGap < 8) fail('mobile blade clearance ' + mobileGap.toFixed(1) + 'px');
+if (mobileGap < 10) fail('mobile blade clearance ' + mobileGap.toFixed(1) + 'px');
 else ok('mobile blade clearance ' + mobileGap.toFixed(1) + 'px');
+for (const row of await badgeStack(mobile)) {
+  if (row.gap < 2) fail('mobile ' + row.label + ' subtitle overlaps pips by ' + row.gap.toFixed(1) + 'px');
+  else ok('mobile ' + row.label + ' subtitle gap ' + row.gap.toFixed(1) + 'px');
+}
 await mobile.tap('[data-lock="p1"]:not([data-fighter])');
 await mobile.waitForSelector('[data-loadout="p1"]:not([hidden])');
 await mobile.waitForTimeout(520);
 await shot(mobile, 'polish_mobile_p1_locked.png');
 const mobileLockedGap = await bladeGap(mobile);
-if (mobileLockedGap < 8) fail('mobile locked blade clearance ' + mobileLockedGap.toFixed(1) + 'px');
+if (mobileLockedGap < 10) fail('mobile locked blade clearance ' + mobileLockedGap.toFixed(1) + 'px');
 else ok('mobile locked blade clearance ' + mobileLockedGap.toFixed(1) + 'px');
 await mobile.tap('[data-loadout="p1"] [data-arcade-add]');
 await mobile.waitForSelector('.drawer.is-open');

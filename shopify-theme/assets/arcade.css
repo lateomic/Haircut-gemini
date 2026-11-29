@@ -369,7 +369,7 @@
   top: 0;
   left: 0;
   width: min(228px, 42vw);
-  padding: 3px 10px 4px;
+  padding: 2px 10px 3px;
   text-align: center;
   pointer-events: none;
   transform: translateX(-50%);
@@ -391,15 +391,16 @@
   line-height: 1;
   letter-spacing: 0.14em;
 }
+.hud__role { margin-top: 3px; }
 .hud--p1 .hud__player,
 .hud--p1 .hud__role { color: var(--cyan); }
 .hud--p2 .hud__player,
 .hud--p2 .hud__role { color: var(--pink); }
 .hud__name {
-  margin: 1px 0 0;
+  margin: 0;
   font-family: var(--hud);
   font-weight: 800;
-  font-size: 15px;
+  font-size: 13px;
   line-height: 1;
   letter-spacing: 0.06em;
 }
@@ -415,14 +416,16 @@
 .hud--p2 .hud__bar {
   display: flex;
   justify-content: center;
+  align-items: flex-end;
   gap: 3px;
-  margin-top: 3px;
-  height: 6px;
+  margin: 3px 0 0;
+  height: auto;
 }
 .hud__bar i {
   display: block;
-  width: 10px;
-  height: 11px;
+  flex: 0 0 auto;
+  width: 8px;
+  height: 6px;
   background: rgba(0, 240, 255, 0.16);
   box-shadow: inset 0 0 0 1px rgba(0, 240, 255, 0.45);
 }
@@ -433,8 +436,8 @@
 .hud__bar i:nth-child(-n+4) { background: rgba(0, 240, 255, 0.72); }
 .hud--p2 .hud__bar i:nth-child(-n+4) { background: rgba(255, 42, 133, 0.75); }
 .hud.is-hot .hud__bar i { animation: hud-pulse 1.05s ease-in-out infinite; }
-.hud--p1.is-hot .hud__bar i { background: var(--cyan); box-shadow: 0 0 8px var(--cyan); }
-.hud--p2.is-hot .hud__bar i { background: var(--pink); box-shadow: 0 0 8px var(--pink); }
+.hud--p1.is-hot .hud__bar i { background: var(--cyan); box-shadow: 0 0 4px var(--cyan); }
+.hud--p2.is-hot .hud__bar i { background: var(--pink); box-shadow: 0 0 4px var(--pink); }
 .hud.is-hot .hud__bar i:nth-child(2) { animation-delay: 0.08s; }
 .hud.is-hot .hud__bar i:nth-child(3) { animation-delay: 0.16s; }
 .hud.is-hot .hud__bar i:nth-child(4) { animation-delay: 0.24s; }
