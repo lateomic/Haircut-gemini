@@ -1,0 +1,45 @@
+{
+  "sections": {
+    "main": {
+      "type": "featured-product",
+      "blocks": {
+        "gemini": {
+          "type": "instrument",
+          "settings": {
+            "handle": "gemini",
+            "title": "Gemini",
+            "role": "La coupe",
+            "text": "Corps noir mat, levier latéral CLASSIC, bague cuivrée, fenêtre transparente.",
+            "focus": "top"
+          }
+        },
+        "gemini_one": {
+          "type": "instrument",
+          "settings": {
+            "handle": "gemini-one",
+            "title": "Gemini One",
+            "role": "La finition",
+            "text": "Le geste court. Même architecture noire, même bague cuivrée.",
+            "focus": "bottom"
+          }
+        },
+        "pack": {
+          "type": "instrument",
+          "settings": {
+            "handle": "pack-duo",
+            "title": "Pack Duo",
+            "role": "Gemini & Gemini One",
+            "text": "Les deux instruments — la coupe et la finition.",
+            "focus": "center"
+          }
+        }
+      },
+      "block_order": ["gemini", "gemini_one", "pack"],
+      "settings": {
+        "use_page_product": true,
+        "kicker": "Boutique"
+      }
+    }
+  },
+  "order": ["main"]
+}

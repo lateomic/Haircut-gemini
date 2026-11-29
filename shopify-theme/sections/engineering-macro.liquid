@@ -1,0 +1,125 @@
+<section class="band engineering" id="savoir-faire">
+  <div class="wrap eng-grid">
+    <figure class="eng-photo">
+      {% if section.settings.image != blank %}
+        <img
+          src="{{ section.settings.image | image_url: width: 1800 }}"
+          alt="{{ section.settings.image_alt | escape }}"
+          loading="lazy"
+        >
+      {% else %}
+        <img
+          src="{{ 'moteur-demonte.jpg' | asset_url }}"
+          alt="{{ section.settings.image_alt | escape }}"
+          loading="lazy"
+        >
+      {% endif %}
+    </figure>
+    <div>
+      <p class="kicker">{{ section.settings.kicker | escape }}</p>
+      <h2>{{ section.settings.title | escape }}</h2>
+      {% if section.settings.text != blank %}
+        <p class="lead">{{ section.settings.text | escape }}</p>
+      {% endif %}
+      <ol class="notes">
+        {% for block in section.blocks %}
+          <li {{ block.shopify_attributes }}>
+            <span>{{ block.settings.index | escape }}</span>
+            <div>
+              <strong>{{ block.settings.title | escape }}</strong>
+              <p>{{ block.settings.text | escape }}</p>
+            </div>
+          </li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Savoir-faire",
+  "settings": [
+    {
+      "type": "text",
+      "id": "kicker",
+      "label": "Surtitre",
+      "default": "Savoir-faire"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Titre",
+      "default": "Le mécanisme, à nu."
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "Texte",
+      "default": "La fenêtre transparente découvre la plaque gravée HAIRCUT et la bobine de cuivre. Le levier CLASSIC reste sous la main."
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Photographie du moteur"
+    },
+    {
+      "type": "text",
+      "id": "image_alt",
+      "label": "Texte alternatif",
+      "default": "Moteur démonté : plaque gravée HAIRCUT et bobine en cuivre."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "note",
+      "name": "Détail",
+      "settings": [
+        { "type": "text", "id": "index", "label": "Numéro", "default": "01" },
+        { "type": "text", "id": "title", "label": "Titre", "default": "Fenêtre transparente" },
+        { "type": "textarea", "id": "text", "label": "Texte", "default": "Le carter laisse voir le moteur." }
+      ]
+    }
+  ],
+  "max_blocks": 6,
+  "presets": [
+    {
+      "name": "Savoir-faire",
+      "blocks": [
+        {
+          "type": "note",
+          "settings": {
+            "index": "01",
+            "title": "Fenêtre transparente",
+            "text": "Le carter ouvre sur le moteur, sans le démonter."
+          }
+        },
+        {
+          "type": "note",
+          "settings": {
+            "index": "02",
+            "title": "Plaque gravée HAIRCUT",
+            "text": "L’acier du capot porte le nom, gravé."
+          }
+        },
+        {
+          "type": "note",
+          "settings": {
+            "index": "03",
+            "title": "Bobine en cuivre",
+            "text": "Le cuivre du bobinage apparaît dans la fenêtre."
+          }
+        },
+        {
+          "type": "note",
+          "settings": {
+            "index": "04",
+            "title": "Levier CLASSIC",
+            "text": "Le levier latéral est marqué CLASSIC."
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

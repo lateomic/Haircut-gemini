@@ -1,0 +1,87 @@
+[
+  {
+    "name": "theme_info",
+    "theme_name": "HairCut Gemini",
+    "theme_version": "1.0.0",
+    "theme_author": "HairCut Professionnal",
+    "theme_documentation_url": "https://help.shopify.com/manual/online-store/themes",
+    "theme_support_url": "https://help.shopify.com/manual/online-store/themes"
+  },
+  {
+    "name": "Couleurs",
+    "settings": [
+      {
+        "type": "color",
+        "id": "color_background",
+        "label": "Fond",
+        "default": "#000000"
+      },
+      {
+        "type": "color",
+        "id": "color_text",
+        "label": "Texte",
+        "default": "#F3EFE8"
+      },
+      {
+        "type": "color",
+        "id": "color_muted",
+        "label": "Texte secondaire",
+        "default": "#A39C94"
+      },
+      {
+        "type": "color",
+        "id": "color_accent",
+        "label": "Accent orange",
+        "default": "#FF5A00"
+      },
+      {
+        "type": "color",
+        "id": "color_copper",
+        "label": "Cuivre",
+        "default": "#C87941"
+      }
+    ]
+  },
+  {
+    "name": "Typographie",
+    "settings": [
+      {
+        "type": "select",
+        "id": "type_display",
+        "label": "Titres",
+        "options": [
+          { "value": "Syne", "label": "Syne" },
+          { "value": "Space Grotesk", "label": "Space Grotesk" }
+        ],
+        "default": "Syne"
+      }
+    ]
+  },
+  {
+    "name": "Identité",
+    "settings": [
+      {
+        "type": "image_picker",
+        "id": "logo",
+        "label": "Logo",
+        "info": "Laisser vide pour utiliser le monogramme HAIRCUT fourni avec le thème."
+      }
+    ]
+  },
+  {
+    "name": "Annonce",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "announcement_enabled",
+        "label": "Afficher la barre d’annonce",
+        "default": false
+      },
+      {
+        "type": "text",
+        "id": "announcement_text",
+        "label": "Texte de l’annonce"
+      }
+    ]
+  }
+]

@@ -1,0 +1,116 @@
+{
+  "sections": {
+    "hero": {
+      "type": "scroll-hero-3d",
+      "settings": {}
+    },
+    "duo": {
+      "type": "duo-showcase",
+      "blocks": {
+        "gemini": {
+          "type": "instrument",
+          "settings": {
+            "index": "01",
+            "title": "Gemini",
+            "role": "La coupe",
+            "text": "Corps noir mat, levier latéral CLASSIC, bague cuivrée et fenêtre sur le moteur.",
+            "handle": "gemini",
+            "button": "Choisir"
+          }
+        },
+        "gemini_one": {
+          "type": "instrument",
+          "settings": {
+            "index": "02",
+            "title": "Gemini One",
+            "role": "La finition",
+            "text": "Le geste court. Même architecture noire, même bague cuivrée.",
+            "handle": "gemini-one",
+            "button": "Choisir"
+          }
+        }
+      },
+      "block_order": ["gemini", "gemini_one"],
+      "settings": {}
+    },
+    "craft": {
+      "type": "engineering-macro",
+      "blocks": {
+        "window": {
+          "type": "note",
+          "settings": {
+            "index": "01",
+            "title": "Fenêtre transparente",
+            "text": "Le carter ouvre sur le moteur, sans le démonter."
+          }
+        },
+        "plate": {
+          "type": "note",
+          "settings": {
+            "index": "02",
+            "title": "Plaque gravée HAIRCUT",
+            "text": "L’acier du capot porte le nom, gravé."
+          }
+        },
+        "coil": {
+          "type": "note",
+          "settings": {
+            "index": "03",
+            "title": "Bobine en cuivre",
+            "text": "Le cuivre du bobinage apparaît dans la fenêtre."
+          }
+        },
+        "lever": {
+          "type": "note",
+          "settings": {
+            "index": "04",
+            "title": "Levier CLASSIC",
+            "text": "Le levier latéral est marqué CLASSIC."
+          }
+        }
+      },
+      "block_order": ["window", "plate", "coil", "lever"],
+      "settings": {}
+    },
+    "product": {
+      "type": "featured-product",
+      "blocks": {
+        "gemini": {
+          "type": "instrument",
+          "settings": {
+            "handle": "gemini",
+            "title": "Gemini",
+            "role": "La coupe",
+            "text": "Corps noir mat, levier latéral CLASSIC, bague cuivrée, fenêtre transparente.",
+            "focus": "top"
+          }
+        },
+        "gemini_one": {
+          "type": "instrument",
+          "settings": {
+            "handle": "gemini-one",
+            "title": "Gemini One",
+            "role": "La finition",
+            "text": "Le geste court. Même architecture noire, même bague cuivrée.",
+            "focus": "bottom"
+          }
+        },
+        "pack": {
+          "type": "instrument",
+          "settings": {
+            "handle": "pack-duo",
+            "title": "Pack Duo",
+            "role": "Gemini & Gemini One",
+            "text": "Les deux instruments — la coupe et la finition.",
+            "focus": "center"
+          }
+        }
+      },
+      "block_order": ["gemini", "gemini_one", "pack"],
+      "settings": {
+        "use_page_product": false
+      }
+    }
+  },
+  "order": ["hero", "duo", "craft", "product"]
+}

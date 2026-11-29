@@ -1,0 +1,13 @@
+{
+  "type": "footer",
+  "name": "Pied de page",
+  "sections": {
+    "footer": {
+      "type": "footer",
+      "settings": {
+        "copyright": "HairCut Professionnal"
+      }
+    }
+  },
+  "order": ["footer"]
+}

@@ -1,0 +1,18 @@
+<div class="drawer" data-cart-drawer hidden>
+  <div class="drawer__overlay" data-cart-close></div>
+  <aside class="drawer__panel" role="dialog" aria-modal="true" aria-labelledby="cart-title">
+    <header class="drawer__head">
+      <h2 id="cart-title">{{ 'cart.title' | t }}</h2>
+      <button type="button" class="drawer__close" data-cart-close>{{ 'general.accessibility.close' | t }}</button>
+    </header>
+    <div class="drawer__body" data-cart-body></div>
+    <footer class="drawer__foot" data-cart-foot hidden>
+      <p class="drawer__total">
+        <span>{{ 'cart.subtotal' | t }}</span>
+        <span data-cart-total></span>
+      </p>
+      <p class="drawer__note">{{ 'cart.note' | t }}</p>
+      <a class="btn-primary btn-primary--block" href="{{ routes.checkout_url }}">{{ 'cart.checkout' | t }}</a>
+    </footer>
+  </aside>
+</div>

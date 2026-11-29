@@ -1,0 +1,249 @@
+{%- liquid
+  assign current = section.settings.product
+  if section.settings.use_page_product and product != blank
+    assign current = product
+  endif
+  assign photo = 'gemini-duo.jpg' | asset_url
+  if current != blank and current.featured_image != blank
+    assign photo = current.featured_image | image_url: width: 1800
+  endif
+-%}
+
+<section class="band" id="produit">
+  <div class="wrap buy" data-product-buy>
+    <div class="buy__media">
+      <img
+        data-variant-photo
+        data-focus="top"
+        src="{{ photo }}"
+        alt="{% if current != blank %}{{ current.title | escape }}{% else %}Gemini et Gemini One{% endif %}"
+      >
+    </div>
+    <div class="buy__panel">
+      <p class="kicker">{{ section.settings.kicker | escape }}</p>
+      {% if current != blank %}
+        {%- assign selected = current.selected_or_first_available_variant -%}
+        <h2 data-product-title>{{ selected.title | escape }}</h2>
+        <p class="buy__role" data-product-role>{{ current.title | escape }}</p>
+        <div class="buy__text" data-product-text>
+          {{ current.description }}
+        </div>
+        {% form 'product', current, class: 'product-form' %}
+          <fieldset>
+            <legend class="sr">{{ 'products.variant' | t }}</legend>
+            <div class="pills">
+              {% for variant in current.variants %}
+                {%- liquid
+                  assign focus = 'center'
+                  assign down = variant.title | downcase
+                  assign handle = variant.title | handleize
+                  if down contains 'one'
+                    assign focus = 'bottom'
+                    assign handle = 'gemini-one'
+                  elsif down contains 'pack' or down contains 'duo'
+                    assign focus = 'center'
+                    assign handle = 'pack-duo'
+                  elsif down contains 'gemini'
+                    assign focus = 'top'
+                    assign handle = 'gemini'
+                  endif
+                  assign copy = current.description | strip_html | strip_newlines | strip
+                  for block in section.blocks
+                    assign block_handle = block.settings.handle
+                    if block_handle == handle
+                      assign copy = block.settings.text
+                    endif
+                  endfor
+                -%}
+                <label class="pill">
+                  <input
+                    type="radio"
+                    name="id"
+                    value="{{ variant.id }}"
+                    data-handle="{{ handle | escape }}"
+                    data-title="{{ variant.title | escape }}"
+                    data-role="{{ current.title | escape }}"
+                    data-price="{{ variant.price | money | escape }}"
+                    data-focus="{{ focus }}"
+                    data-copy="{{ copy | escape }}"
+                    data-image="{{ photo }}"
+                    {% if variant.id == selected.id %}checked{% endif %}
+                    {% unless variant.available %}disabled{% endunless %}
+                  >
+                  <span>{{ variant.title | escape }}</span>
+                </label>
+              {% endfor %}
+            </div>
+          </fieldset>
+          <p class="price" data-price>{{ selected.price | money }}</p>
+          <div class="buy__row">
+            <div class="stepper">
+              <button type="button" data-qty="-1" aria-label="{{ 'cart.decrease' | t }}">−</button>
+              <input name="quantity" value="1" min="1" inputmode="numeric" aria-label="{{ 'products.quantity' | t }}">
+              <button type="button" data-qty="1" aria-label="{{ 'cart.increase' | t }}">+</button>
+            </div>
+            <button class="btn-primary" type="submit" data-add {% unless current.available %}disabled{% endunless %}>
+              {% if current.available %}{{ section.settings.cta_label | escape }}{% else %}{{ 'products.sold_out' | t }}{% endif %}
+            </button>
+          </div>
+          <p class="form-status" data-form-status role="status"></p>
+        {% endform %}
+      {% else %}
+        <h2 data-product-title>{{ section.settings.fallback_title | escape }}</h2>
+        <p class="buy__role" data-product-role>{{ section.blocks.first.settings.role | escape }}</p>
+        <p class="buy__text" data-product-text>{{ section.blocks.first.settings.text | escape }}</p>
+        <form class="product-form" data-product-form action="#produit">
+          <fieldset>
+            <legend class="sr">{{ 'products.variant' | t }}</legend>
+            <div class="pills">
+              {% for block in section.blocks %}
+                <label class="pill" {{ block.shopify_attributes }}>
+                  <input
+                    type="radio"
+                    name="id"
+                    value="{{ block.settings.handle | escape }}"
+                    data-handle="{{ block.settings.handle | escape }}"
+                    data-title="{{ block.settings.title | escape }}"
+                    data-role="{{ block.settings.role | escape }}"
+                    data-price="{{ 'products.price_pending' | t }}"
+                    data-focus="{{ block.settings.focus }}"
+                    data-copy="{{ block.settings.text | escape }}"
+                    data-image="{{ photo }}"
+                    {% if forloop.first %}checked{% endif %}
+                  >
+                  <span>{{ block.settings.title | escape }}</span>
+                </label>
+              {% endfor %}
+            </div>
+          </fieldset>
+          <p class="price" data-price>{{ 'products.price_pending' | t }}</p>
+          <div class="buy__row">
+            <div class="stepper">
+              <button type="button" data-qty="-1" aria-label="{{ 'cart.decrease' | t }}">−</button>
+              <input name="quantity" value="1" min="1" inputmode="numeric" aria-label="{{ 'products.quantity' | t }}">
+              <button type="button" data-qty="1" aria-label="{{ 'cart.increase' | t }}">+</button>
+            </div>
+            <button class="btn-primary" type="submit" data-add disabled>{{ section.settings.cta_label | escape }}</button>
+          </div>
+          <p class="form-status" data-form-status role="status">{{ 'products.connect' | t }}</p>
+        </form>
+      {% endif %}
+      <ul class="facts">
+        <li>Corps noir mat</li>
+        <li>Bague cuivrée</li>
+        <li>Levier CLASSIC</li>
+        <li>Fenêtre moteur</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<div class="sticky-cta" data-sticky-cta>
+  <div>
+    <strong data-sticky-title>
+      {% if current != blank %}{{ current.selected_or_first_available_variant.title | escape }}{% else %}{{ section.settings.fallback_title | escape }}{% endif %}
+    </strong>
+    <span data-sticky-price>
+      {% if current != blank %}{{ current.selected_or_first_available_variant.price | money }}{% else %}{{ 'products.price_pending' | t }}{% endif %}
+    </span>
+  </div>
+  <button type="button" class="btn-primary" data-sticky-add>{{ section.settings.cta_label | escape }}</button>
+</div>
+
+{% schema %}
+{
+  "name": "Produit",
+  "settings": [
+    {
+      "type": "product",
+      "id": "product",
+      "label": "Produit"
+    },
+    {
+      "type": "checkbox",
+      "id": "use_page_product",
+      "label": "Utiliser le produit de la page",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "kicker",
+      "label": "Surtitre",
+      "default": "Boutique"
+    },
+    {
+      "type": "text",
+      "id": "fallback_title",
+      "label": "Titre sans produit",
+      "default": "Gemini"
+    },
+    {
+      "type": "text",
+      "id": "cta_label",
+      "label": "Bouton",
+      "default": "Ajouter au panier"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "instrument",
+      "name": "Instrument",
+      "settings": [
+        { "type": "text", "id": "handle", "label": "Identifiant", "default": "gemini" },
+        { "type": "text", "id": "title", "label": "Nom", "default": "Gemini" },
+        { "type": "text", "id": "role", "label": "Rôle", "default": "La coupe" },
+        { "type": "textarea", "id": "text", "label": "Texte", "default": "Corps noir mat, levier latéral CLASSIC, bague cuivrée, fenêtre transparente." },
+        {
+          "type": "select",
+          "id": "focus",
+          "label": "Cadrage photo",
+          "options": [
+            { "value": "top", "label": "Haut — Gemini" },
+            { "value": "bottom", "label": "Bas — Gemini One" },
+            { "value": "center", "label": "Ensemble" }
+          ],
+          "default": "center"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 4,
+  "presets": [
+    {
+      "name": "Produit",
+      "blocks": [
+        {
+          "type": "instrument",
+          "settings": {
+            "handle": "gemini",
+            "title": "Gemini",
+            "role": "La coupe",
+            "text": "Corps noir mat, levier latéral CLASSIC, bague cuivrée, fenêtre transparente.",
+            "focus": "top"
+          }
+        },
+        {
+          "type": "instrument",
+          "settings": {
+            "handle": "gemini-one",
+            "title": "Gemini One",
+            "role": "La finition",
+            "text": "Le geste court. Même architecture noire, même bague cuivrée.",
+            "focus": "bottom"
+          }
+        },
+        {
+          "type": "instrument",
+          "settings": {
+            "handle": "pack-duo",
+            "title": "Pack Duo",
+            "role": "Gemini & Gemini One",
+            "text": "Les deux instruments — la coupe et la finition.",
+            "focus": "center"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

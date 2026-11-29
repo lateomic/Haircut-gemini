@@ -1,0 +1,21 @@
+{
+  "name": "haircut-gemini",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Thème Shopify Online Store 2.0 et aperçu interactif HAIRCUT PROFESSIONNAL — Gemini & Gemini One.",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "build:theme": "node scripts/build-theme.mjs",
+    "verify": "node scripts/verify-preview.mjs",
+    "extract:assets": "node scripts/extract-assets.mjs"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.49.1"
+  }
+}

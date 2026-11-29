@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HAIRCUT PROFESSIONNAL — Gemini</title>
+  <meta name="description" content="HAIRCUT PROFESSIONNAL — Gemini et Gemini One. Corps noir mat, bague cuivrée, fenêtre sur le moteur.">
+  <meta property="og:title" content="HAIRCUT PROFESSIONNAL — Gemini">
+  <meta property="og:description" content="Gemini et Gemini One. La coupe et la finition.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="/assets/logo-haircut.jpg">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;1,400&family=Space+Grotesk:wght@500;600;700&family=Syne:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="preload" as="image" href="/assets/hero-poster.png">
+  <link rel="preload" as="image" href="/assets/frame_001.webp">
+  <link rel="stylesheet" href="/assets/theme.css">
+  <style>html,body{background:#000;margin:0}</style>
+</head>
+<body class="template-index" data-preview="true">
+  <a class="skip" href="#MainContent">Aller au contenu</a>
+
+  <header class="site-header" data-header>
+    <a class="brand" href="/">
+      <img src="/assets/logo-haircut.jpg" alt="HairCut" data-fallback-text="HAIRCUT">
+    </a>
+    <nav class="desk-nav" aria-label="Menu">
+      <a href="#duo">La gamme</a>
+      <a href="#savoir-faire">Savoir-faire</a>
+      <a href="#produit">Boutique</a>
+    </nav>
+    <div class="header-actions">
+      <button type="button" class="icon-btn" data-cart-open aria-label="Panier">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6.5 8h11l-.8 11.2a1 1 0 0 1-1 .8H8.3a1 1 0 0 1-1-.8L6.5 8Z" fill="none" stroke="currentColor" stroke-width="1.25"/>
+          <path d="M9 8V7.2A3 3 0 0 1 12 4a3 3 0 0 1 3 3.2V8" fill="none" stroke="currentColor" stroke-width="1.25"/>
+        </svg>
+        <span class="cart-count" data-cart-count hidden>0</span>
+      </button>
+      <button type="button" class="icon-btn burger" data-menu-open aria-label="Menu">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 8h16M4 16h16" stroke="currentColor" stroke-width="1.25"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="nav-overlay" data-menu hidden>
+    <button type="button" class="nav-overlay__close" data-menu-close>Fermer le menu</button>
+    <a href="#duo">La gamme</a>
+    <a href="#savoir-faire">Savoir-faire</a>
+    <a href="#produit">Boutique</a>
+  </div>
+
+  <main id="MainContent">
+    <section
+      class="hero-track"
+      id="hero"
+      data-scroll-hero
+      data-hero-track
+      data-frame-count="121"
+      data-frame-template="/assets/frame_001.webp"
+      style="--hero-height: 460vh; --hero-height-mobile: 360vh;"
+    >
+      <div class="hero-sticky" data-hero-sticky>
+        <div class="hero-back">
+          <div class="beat beat-word" data-beat="intro">
+            <h1 class="wordmark">GEMINI</h1>
+          </div>
+        </div>
+        <img class="hero-poster" data-hero-poster src="/assets/hero-poster.png" alt="" fetchpriority="high">
+        <canvas data-hero-canvas aria-hidden="true"></canvas>
+        <div class="hero-front">
+          <div class="hero-kicker" data-beat="intro">
+            <p class="kicker">HAIRCUT PROFESSIONNAL</p>
+            <p class="wordmark wordmark--mobile" aria-hidden="true">GEMINI</p>
+            <a class="hero-cta" href="#duo">Découvrir</a>
+          </div>
+          <div class="beat beat-design" data-beat="design">
+            <p class="beat-title">DESIGN MAT &amp; CUIVRE</p>
+            <p class="beat-text">Corps noir mat, levier latéral CLASSIC, bague cuivrée.</p>
+          </div>
+          <div class="beat beat-macro" data-beat="macro">
+            <p class="beat-title">CŒUR À NU</p>
+            <p class="beat-text">Fenêtre transparente, plaque gravée HAIRCUT et bobine en cuivre.</p>
+          </div>
+          <div class="scroll-cue" data-beat="cue">
+            <span>Défiler</span>
+            <i></i>
+          </div>
+        </div>
+        <div class="hero-load" data-hero-load aria-hidden="true"><span data-hero-load-bar></span></div>
+      </div>
+      <div class="reduced-gallery" data-reduced-gallery>
+        <figure>
+          <img src="/assets/frame_001.webp" alt="Gemini, ouverture" loading="lazy">
+          <figcaption>Ouverture</figcaption>
+        </figure>
+        <figure>
+          <img src="/assets/frame_031.webp" alt="Gemini, approche" loading="lazy">
+          <figcaption>Approche</figcaption>
+        </figure>
+        <figure>
+          <img src="/assets/frame_061.webp" alt="Gemini, matière" loading="lazy">
+          <figcaption>Matière</figcaption>
+        </figure>
+        <figure>
+          <img src="/assets/frame_091.webp" alt="Gemini, macro" loading="lazy">
+          <figcaption>Macro</figcaption>
+        </figure>
+        <figure>
+          <img src="/assets/frame_121.webp" alt="Gemini, détail" loading="lazy">
+          <figcaption>Détail</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="band" id="duo">
+      <div class="wrap">
+        <div class="band__intro">
+          <p class="kicker">La gamme</p>
+          <h2>Gemini &amp; Gemini One</h2>
+          <p class="lead">La coupe et la finition. Même corps noir mat, même bague cuivrée.</p>
+        </div>
+        <figure class="duo-frame">
+          <img src="/assets/gemini-duo.jpg" alt="Gemini sur son socle de charge et Gemini One, dans l’atelier." loading="lazy">
+        </figure>
+        <div class="duo-grid">
+          <article class="duo-card">
+            <p class="idx">01</p>
+            <h3>Gemini</h3>
+            <p class="role">La coupe</p>
+            <p>Corps noir mat, levier latéral CLASSIC, bague cuivrée et fenêtre sur le moteur.</p>
+            <button type="button" class="text-btn" data-choose="gemini">Choisir</button>
+          </article>
+          <article class="duo-card">
+            <p class="idx">02</p>
+            <h3>Gemini One</h3>
+            <p class="role">La finition</p>
+            <p>Le geste court. Même architecture noire, même bague cuivrée.</p>
+            <button type="button" class="text-btn" data-choose="gemini-one">Choisir</button>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="band engineering" id="savoir-faire">
+      <div class="wrap eng-grid">
+        <figure class="eng-photo">
+          <img src="/assets/moteur-demonte.jpg" alt="Moteur démonté : plaque gravée HAIRCUT et bobine en cuivre." loading="lazy">
+        </figure>
+        <div>
+          <p class="kicker">Savoir-faire</p>
+          <h2>Le mécanisme, à nu.</h2>
+          <p class="lead">La fenêtre transparente découvre la plaque gravée HAIRCUT et la bobine de cuivre. Le levier CLASSIC reste sous la main.</p>
+          <ol class="notes">
+            <li>
+              <span>01</span>
+              <div>
+                <strong>Fenêtre transparente</strong>
+                <p>Le carter ouvre sur le moteur, sans le démonter.</p>
+              </div>
+            </li>
+            <li>
+              <span>02</span>
+              <div>
+                <strong>Plaque gravée HAIRCUT</strong>
+                <p>L’acier du capot porte le nom, gravé.</p>
+              </div>
+            </li>
+            <li>
+              <span>03</span>
+              <div>
+                <strong>Bobine en cuivre</strong>
+                <p>Le cuivre du bobinage apparaît dans la fenêtre.</p>
+              </div>
+            </li>
+            <li>
+              <span>04</span>
+              <div>
+                <strong>Levier CLASSIC</strong>
+                <p>Le levier latéral est marqué CLASSIC.</p>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="produit">
+      <div class="wrap buy" data-product-buy>
+        <div class="buy__media">
+          <img data-variant-photo data-focus="top" src="/assets/gemini-duo.jpg" alt="Gemini et Gemini One">
+        </div>
+        <div class="buy__panel">
+          <p class="kicker">Boutique</p>
+          <h2 data-product-title>Gemini</h2>
+          <p class="buy__role" data-product-role>La coupe</p>
+          <p class="buy__text" data-product-text>Corps noir mat, levier latéral CLASSIC, bague cuivrée, fenêtre transparente.</p>
+          <form class="product-form" data-product-form action="#produit">
+            <fieldset>
+              <legend class="sr">Instrument</legend>
+              <div class="pills">
+                <label class="pill">
+                  <input type="radio" name="id" value="gemini" data-handle="gemini" data-title="Gemini" data-role="La coupe" data-price="Tarif configuré sur Shopify" data-focus="top" data-copy="Corps noir mat, levier latéral CLASSIC, bague cuivrée, fenêtre transparente." data-image="/assets/gemini-duo.jpg" checked>
+                  <span>Gemini</span>
+                </label>
+                <label class="pill">
+                  <input type="radio" name="id" value="gemini-one" data-handle="gemini-one" data-title="Gemini One" data-role="La finition" data-price="Tarif configuré sur Shopify" data-focus="bottom" data-copy="Le geste court. Même architecture noire, même bague cuivrée." data-image="/assets/gemini-duo.jpg">
+                  <span>Gemini One</span>
+                </label>
+                <label class="pill">
+                  <input type="radio" name="id" value="pack-duo" data-handle="pack-duo" data-title="Pack Duo" data-role="Gemini &amp; Gemini One" data-price="Tarif configuré sur Shopify" data-focus="center" data-copy="Les deux instruments — la coupe et la finition." data-image="/assets/gemini-duo.jpg">
+                  <span>Pack Duo</span>
+                </label>
+              </div>
+            </fieldset>
+            <p class="price" data-price>Tarif configuré sur Shopify</p>
+            <div class="buy__row">
+              <div class="stepper">
+                <button type="button" data-qty="-1" aria-label="Diminuer la quantité">−</button>
+                <input name="quantity" value="1" min="1" inputmode="numeric" aria-label="Quantité">
+                <button type="button" data-qty="1" aria-label="Augmenter la quantité">+</button>
+              </div>
+              <button class="btn-primary" type="submit" data-add>Ajouter au panier</button>
+            </div>
+            <p class="form-status" data-form-status role="status"></p>
+          </form>
+          <ul class="facts">
+            <li>Corps noir mat</li>
+            <li>Bague cuivrée</li>
+            <li>Levier CLASSIC</li>
+            <li>Fenêtre moteur</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <a class="brand" href="/">
+        <img src="/assets/logo-haircut.jpg" alt="HairCut">
+      </a>
+      <nav aria-label="Pied de page">
+        <a href="#duo">La gamme</a>
+        <a href="#savoir-faire">Savoir-faire</a>
+        <a href="#produit">Boutique</a>
+      </nav>
+      <p class="legal">© 2026 HairCut Professionnal</p>
+    </div>
+  </footer>
+
+  <div class="sticky-cta" data-sticky-cta>
+    <div>
+      <strong data-sticky-title>Gemini</strong>
+      <span data-sticky-price>Tarif configuré sur Shopify</span>
+    </div>
+    <button type="button" class="btn-primary" data-sticky-add>Ajouter</button>
+  </div>
+
+  <div class="drawer" data-cart-drawer hidden>
+    <div class="drawer__overlay" data-cart-close></div>
+    <aside class="drawer__panel" role="dialog" aria-modal="true" aria-labelledby="cart-title">
+      <header class="drawer__head">
+        <h2 id="cart-title">Panier</h2>
+        <button type="button" class="drawer__close" data-cart-close>Fermer</button>
+      </header>
+      <div class="drawer__body" data-cart-body></div>
+      <footer class="drawer__foot" data-cart-foot hidden>
+        <p class="drawer__total">
+          <span>Sous-total</span>
+          <span data-cart-total>Calculé dans Shopify</span>
+        </p>
+        <p class="drawer__note">Le montant est confirmé par Shopify avant le paiement. Le paiement s’effectue dans Shopify.</p>
+      </footer>
+    </aside>
+  </div>
+
+  <script src="/assets/cart.js" defer></script>
+  <script src="/assets/theme.js" defer></script>
+  <script src="/assets/scroll-hero-3d.js" defer></script>
+</body>
+</html>

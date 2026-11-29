@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="{{ request.locale.iso_code }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>
+    {{ page_title }}
+    {%- unless page_title contains shop.name %} — {{ shop.name }}{% endunless -%}
+  </title>
+  {% if page_description %}
+    <meta name="description" content="{{ page_description | escape }}">
+  {% else %}
+    <meta name="description" content="HAIRCUT PROFESSIONNAL — Gemini et Gemini One.">
+  {% endif %}
+  <link rel="canonical" href="{{ canonical_url }}">
+  <meta property="og:site_name" content="{{ shop.name | escape }}">
+  <meta property="og:url" content="{{ canonical_url }}">
+  <meta property="og:title" content="{{ page_title | escape }}">
+  <meta property="og:type" content="website">
+  <meta property="og:description" content="{{ page_description | default: shop.description | escape }}">
+  {% if settings.logo != blank %}
+    <meta property="og:image" content="https:{{ settings.logo | image_url: width: 1200 }}">
+  {% else %}
+    <meta property="og:image" content="{{ 'logo-haircut.jpg' | asset_url }}">
+  {% endif %}
+  <meta name="theme-color" content="{{ settings.color_background }}">
+  <link rel="icon" href="{{ 'favicon.svg' | asset_url }}" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;1,400&family=Space+Grotesk:wght@500;600;700&family=Syne:wght@500;600;700;800&display=swap" rel="stylesheet">
+  {% if template.name == 'index' %}
+    <link rel="preload" as="image" href="{{ 'hero-poster.png' | asset_url }}">
+    <link rel="preload" as="image" href="{{ 'frame_001.webp' | asset_url }}">
+  {% endif %}
+  {{ 'theme.css' | asset_url | stylesheet_tag }}
+  {% style %}
+    :root {
+      --bg: {{ settings.color_background }};
+      --text: {{ settings.color_text }};
+      --muted: {{ settings.color_muted }};
+      --accent: {{ settings.color_accent }};
+      --copper: {{ settings.color_copper }};
+      --display: "{{ settings.type_display }}", "Avenir Next", "Segoe UI", sans-serif;
+      --body: "Inter", "Helvetica Neue", Arial, sans-serif;
+    }
+    html, body { background: {{ settings.color_background }}; }
+  {% endstyle %}
+  <style>html,body{background:#000;margin:0}</style>
+  {{ content_for_header }}
+</head>
+<body class="template-{{ template.name | handle }}{% if settings.announcement_enabled and settings.announcement_text != blank %} has-announcement{% endif %}">
+  <a class="skip" href="#MainContent">{{ 'general.accessibility.skip' | t }}</a>
+  {% if settings.announcement_enabled and settings.announcement_text != blank %}
+    <div class="announcement">{{ settings.announcement_text | escape }}</div>
+  {% endif %}
+  {% sections 'header-group' %}
+  <main id="MainContent">
+    {{ content_for_layout }}
+  </main>
+  {% sections 'footer-group' %}
+  {% render 'cart-drawer' %}
+  <script src="{{ 'cart.js' | asset_url }}" defer></script>
+  <script src="{{ 'theme.js' | asset_url }}" defer></script>
+  <script src="{{ 'scroll-hero-3d.js' | asset_url }}" defer></script>
+</body>
+</html>

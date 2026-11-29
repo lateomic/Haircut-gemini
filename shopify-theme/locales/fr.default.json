@@ -1,0 +1,42 @@
+{
+  "general": {
+    "accessibility": {
+      "skip": "Aller au contenu",
+      "close": "Fermer",
+      "menu": "Menu"
+    }
+  },
+  "header": {
+    "menu": "Menu",
+    "close": "Fermer le menu",
+    "range": "La gamme",
+    "craft": "Savoir-faire",
+    "shop": "Boutique"
+  },
+  "cart": {
+    "title": "Panier",
+    "empty": "Votre panier est vide.",
+    "continue": "Continuer",
+    "remove": "Retirer",
+    "checkout": "Commander",
+    "subtotal": "Sous-total",
+    "note": "Le montant est confirmé par Shopify avant le paiement.",
+    "decrease": "Diminuer la quantité",
+    "increase": "Augmenter la quantité",
+    "pending_price": "Tarif configuré sur Shopify",
+    "taxes_note": "Taxes et livraison calculées à l’étape suivante."
+  },
+  "products": {
+    "add": "Ajouter au panier",
+    "sold_out": "Indisponible",
+    "quantity": "Quantité",
+    "variant": "Instrument",
+    "price_pending": "Tarif configuré sur Shopify",
+    "connect": "Associez un produit Shopify pour activer l’achat.",
+    "view": "Voir"
+  },
+  "collections": {
+    "empty": "Aucun produit dans cette collection.",
+    "title": "Collection"
+  }
+}

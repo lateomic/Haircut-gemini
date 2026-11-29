@@ -1,0 +1,194 @@
+{%- liquid
+  assign asset_sample = 'frame_001.webp' | asset_url
+  assign asset_base = asset_sample | split: 'frame_001.webp' | first
+  if section.settings.frame_base != blank
+    assign asset_base = section.settings.frame_base
+  endif
+  assign poster_src = 'hero-poster.png' | asset_url
+  if section.settings.poster != blank
+    assign poster_src = section.settings.poster | image_url: width: 2000
+  endif
+  assign cta_href = section.settings.cta_link
+  if cta_href == blank
+    assign cta_href = '#duo'
+  endif
+-%}
+
+<section
+  class="hero-track"
+  id="hero"
+  data-scroll-hero
+  data-hero-track
+  data-frame-count="{{ section.settings.frame_count }}"
+  data-frame-template="{{ asset_base }}frame_001.webp"
+  style="--hero-height: {{ section.settings.height_desktop }}vh; --hero-height-mobile: {{ section.settings.height_mobile }}vh;"
+>
+  <div class="hero-sticky" data-hero-sticky>
+    <div class="hero-back">
+      <div class="beat beat-word" data-beat="intro">
+        <h1 class="wordmark">{{ section.settings.wordmark | escape }}</h1>
+      </div>
+    </div>
+    <img
+      class="hero-poster"
+      data-hero-poster
+      src="{{ poster_src }}"
+      alt=""
+      fetchpriority="high"
+    >
+    <canvas data-hero-canvas aria-hidden="true"></canvas>
+    <div class="hero-front">
+      <div class="hero-kicker" data-beat="intro">
+        <p class="kicker">{{ section.settings.kicker | escape }}</p>
+        <p class="wordmark wordmark--mobile" aria-hidden="true">{{ section.settings.wordmark | escape }}</p>
+        {% if section.settings.cta_label != blank %}
+          <a class="hero-cta" href="{{ cta_href }}">{{ section.settings.cta_label | escape }}</a>
+        {% endif %}
+      </div>
+      <div class="beat beat-design" data-beat="design">
+        <p class="beat-title">{{ section.settings.design_title | escape }}</p>
+        <p class="beat-text">{{ section.settings.design_text | escape }}</p>
+      </div>
+      <div class="beat beat-macro" data-beat="macro">
+        <p class="beat-title">{{ section.settings.macro_title | escape }}</p>
+        <p class="beat-text">{{ section.settings.macro_text | escape }}</p>
+      </div>
+      <div class="scroll-cue" data-beat="cue">
+        <span>{{ section.settings.scroll_label | escape }}</span>
+        <i></i>
+      </div>
+    </div>
+    <div class="hero-load" data-hero-load aria-hidden="true"><span data-hero-load-bar></span></div>
+  </div>
+
+  <div class="reduced-gallery" data-reduced-gallery>
+    <figure>
+      <img src="{{ asset_base }}frame_001.webp" alt="{{ section.settings.wordmark | escape }}, ouverture" loading="lazy">
+      <figcaption>Ouverture</figcaption>
+    </figure>
+    <figure>
+      <img src="{{ asset_base }}frame_031.webp" alt="{{ section.settings.wordmark | escape }}, approche" loading="lazy">
+      <figcaption>Approche</figcaption>
+    </figure>
+    <figure>
+      <img src="{{ asset_base }}frame_061.webp" alt="{{ section.settings.wordmark | escape }}, matière" loading="lazy">
+      <figcaption>Matière</figcaption>
+    </figure>
+    <figure>
+      <img src="{{ asset_base }}frame_091.webp" alt="{{ section.settings.wordmark | escape }}, macro" loading="lazy">
+      <figcaption>Macro</figcaption>
+    </figure>
+    <figure>
+      <img src="{{ asset_base }}frame_121.webp" alt="{{ section.settings.wordmark | escape }}, détail" loading="lazy">
+      <figcaption>Détail</figcaption>
+    </figure>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Hero défilant",
+  "tag": "section",
+  "class": "section-scroll-hero",
+  "settings": [
+    {
+      "type": "text",
+      "id": "kicker",
+      "label": "Surtitre",
+      "default": "HAIRCUT PROFESSIONNAL"
+    },
+    {
+      "type": "text",
+      "id": "wordmark",
+      "label": "Wordmark",
+      "default": "GEMINI"
+    },
+    {
+      "type": "text",
+      "id": "cta_label",
+      "label": "Texte du lien",
+      "default": "Découvrir"
+    },
+    {
+      "type": "url",
+      "id": "cta_link",
+      "label": "Lien du bouton"
+    },
+    {
+      "type": "text",
+      "id": "design_title",
+      "label": "Titre — design",
+      "default": "DESIGN MAT & CUIVRE"
+    },
+    {
+      "type": "textarea",
+      "id": "design_text",
+      "label": "Texte — design",
+      "default": "Corps noir mat, levier latéral CLASSIC, bague cuivrée."
+    },
+    {
+      "type": "text",
+      "id": "macro_title",
+      "label": "Titre — macro",
+      "default": "CŒUR À NU"
+    },
+    {
+      "type": "textarea",
+      "id": "macro_text",
+      "label": "Texte — macro",
+      "default": "Fenêtre transparente, plaque gravée HAIRCUT et bobine en cuivre."
+    },
+    {
+      "type": "text",
+      "id": "scroll_label",
+      "label": "Indication de défilement",
+      "default": "Défiler"
+    },
+    {
+      "type": "range",
+      "id": "height_desktop",
+      "min": 320,
+      "max": 640,
+      "step": 20,
+      "unit": "vh",
+      "label": "Hauteur de défilement — ordinateur",
+      "default": 460
+    },
+    {
+      "type": "range",
+      "id": "height_mobile",
+      "min": 280,
+      "max": 520,
+      "step": 20,
+      "unit": "vh",
+      "label": "Hauteur de défilement — mobile",
+      "default": 360
+    },
+    {
+      "type": "range",
+      "id": "frame_count",
+      "min": 12,
+      "max": 180,
+      "step": 1,
+      "label": "Nombre de frames",
+      "default": 121
+    },
+    {
+      "type": "text",
+      "id": "frame_base",
+      "label": "Préfixe d’URL des frames",
+      "info": "Laisser vide pour les fichiers du thème. Sinon, un préfixe qui se termine juste avant frame_001.webp."
+    },
+    {
+      "type": "image_picker",
+      "id": "poster",
+      "label": "Image d’attente (première frame)"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Hero défilant"
+    }
+  ]
+}
+{% endschema %}

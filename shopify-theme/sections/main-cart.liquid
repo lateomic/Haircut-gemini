@@ -1,0 +1,60 @@
+<section class="page">
+  <div class="wrap">
+    <p class="kicker">{{ 'cart.title' | t }}</p>
+    <h1>{{ 'cart.title' | t }}</h1>
+    {% if cart.item_count == 0 %}
+      <p class="empty-note">{{ 'cart.empty' | t }}</p>
+      <p><a class="text-btn" href="{{ routes.root_url }}#produit">{{ 'cart.continue' | t }}</a></p>
+    {% else %}
+      <div class="cart-table">
+        {% for item in cart.items %}
+          <article class="cart-row">
+            {% if item.image %}
+              <img src="{{ item.image | image_url: width: 240 }}" alt="{{ item.title | escape }}">
+            {% else %}
+              <span></span>
+            {% endif %}
+            <div>
+              <h2>{{ item.product.title | escape }}</h2>
+              {% unless item.variant.title == 'Default Title' %}
+                <p class="fine">{{ item.variant.title | escape }}</p>
+              {% endunless %}
+              <p>{{ item.final_line_price | money }}</p>
+            </div>
+            <div class="cart-actions">
+              <form method="post" action="{{ routes.cart_change_url }}">
+                <input type="hidden" name="id" value="{{ item.key }}">
+                <label class="stepper">
+                  <span class="sr">{{ 'products.quantity' | t }}</span>
+                  <input name="quantity" type="number" min="0" value="{{ item.quantity }}" aria-label="{{ 'products.quantity' | t }}">
+                </label>
+                <button class="quiet" type="submit">Actualiser</button>
+              </form>
+              <form method="post" action="{{ routes.cart_change_url }}">
+                <input type="hidden" name="id" value="{{ item.key }}">
+                <input type="hidden" name="quantity" value="0">
+                <button class="quiet" type="submit">{{ 'cart.remove' | t }}</button>
+              </form>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+      <div class="cart-summary">
+        <p class="drawer__total">
+          <span>{{ 'cart.subtotal' | t }}</span>
+          <span>{{ cart.total_price | money }}</span>
+        </p>
+        <p class="drawer__note">{{ 'cart.taxes_note' | t }}</p>
+        <a class="btn-primary btn-primary--block" href="{{ routes.checkout_url }}">{{ 'cart.checkout' | t }}</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Panier",
+  "settings": [],
+  "presets": [{ "name": "Panier" }]
+}
+{% endschema %}

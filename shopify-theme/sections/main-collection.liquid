@@ -1,0 +1,36 @@
+<section class="page">
+  <div class="wrap">
+    <p class="kicker">{{ 'collections.title' | t }}</p>
+    <h1>{{ collection.title | escape }}</h1>
+    {% if collection.description != blank %}
+      <div class="lead">{{ collection.description }}</div>
+    {% endif %}
+    {% if collection.products_count == 0 %}
+      <p class="empty-note">{{ 'collections.empty' | t }}</p>
+    {% else %}
+      <ul class="product-grid">
+        {% for product in collection.products %}
+          <li>
+            <a class="product-card" href="{{ product.url }}">
+              <div class="product-card__media">
+                {% if product.featured_image %}
+                  <img src="{{ product.featured_image | image_url: width: 900 }}" alt="{{ product.featured_image.alt | escape }}">
+                {% endif %}
+              </div>
+              <h2>{{ product.title | escape }}</h2>
+              <p>{{ product.price | money }}</p>
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Collection",
+  "settings": [],
+  "presets": [{ "name": "Collection" }]
+}
+{% endschema %}

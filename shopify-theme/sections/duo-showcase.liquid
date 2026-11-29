@@ -1,0 +1,124 @@
+<section class="band" id="duo">
+  <div class="wrap">
+    <div class="band__intro">
+      <p class="kicker">{{ section.settings.kicker | escape }}</p>
+      <h2>{{ section.settings.title | escape }}</h2>
+      {% if section.settings.text != blank %}
+        <p class="lead">{{ section.settings.text | escape }}</p>
+      {% endif %}
+    </div>
+    <figure class="duo-frame">
+      {% if section.settings.image != blank %}
+        <img
+          src="{{ section.settings.image | image_url: width: 2000 }}"
+          alt="{{ section.settings.image_alt | escape }}"
+          loading="lazy"
+        >
+      {% else %}
+        <img
+          src="{{ 'gemini-duo.jpg' | asset_url }}"
+          alt="{{ section.settings.image_alt | escape }}"
+          loading="lazy"
+        >
+      {% endif %}
+    </figure>
+    <div class="duo-grid">
+      {% for block in section.blocks %}
+        <article class="duo-card" {{ block.shopify_attributes }}>
+          <p class="idx">{{ block.settings.index | escape }}</p>
+          <h3>{{ block.settings.title | escape }}</h3>
+          {% if block.settings.role != blank %}
+            <p class="role">{{ block.settings.role | escape }}</p>
+          {% endif %}
+          <p>{{ block.settings.text | escape }}</p>
+          {% if block.settings.button != blank %}
+            <button type="button" class="text-btn" data-choose="{{ block.settings.handle | escape }}">
+              {{ block.settings.button | escape }}
+            </button>
+          {% endif %}
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Duo Gemini",
+  "settings": [
+    {
+      "type": "text",
+      "id": "kicker",
+      "label": "Surtitre",
+      "default": "La gamme"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Titre",
+      "default": "Gemini & Gemini One"
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "Texte",
+      "default": "La coupe et la finition. Même corps noir mat, même bague cuivrée."
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Photographie"
+    },
+    {
+      "type": "text",
+      "id": "image_alt",
+      "label": "Texte alternatif",
+      "default": "Gemini sur son socle de charge et Gemini One, dans l’atelier."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "instrument",
+      "name": "Instrument",
+      "settings": [
+        { "type": "text", "id": "index", "label": "Numéro", "default": "01" },
+        { "type": "text", "id": "title", "label": "Nom", "default": "Gemini" },
+        { "type": "text", "id": "role", "label": "Rôle", "default": "La coupe" },
+        { "type": "textarea", "id": "text", "label": "Texte", "default": "Corps noir mat, levier latéral CLASSIC, bague cuivrée et fenêtre sur le moteur." },
+        { "type": "text", "id": "handle", "label": "Identifiant", "default": "gemini", "info": "gemini, gemini-one ou pack-duo. Sert à présélectionner l’instrument." },
+        { "type": "text", "id": "button", "label": "Bouton", "default": "Choisir" }
+      ]
+    }
+  ],
+  "max_blocks": 3,
+  "presets": [
+    {
+      "name": "Duo Gemini",
+      "blocks": [
+        {
+          "type": "instrument",
+          "settings": {
+            "index": "01",
+            "title": "Gemini",
+            "role": "La coupe",
+            "text": "Corps noir mat, levier latéral CLASSIC, bague cuivrée et fenêtre sur le moteur.",
+            "handle": "gemini",
+            "button": "Choisir"
+          }
+        },
+        {
+          "type": "instrument",
+          "settings": {
+            "index": "02",
+            "title": "Gemini One",
+            "role": "La finition",
+            "text": "Le geste court. Même architecture noire, même bague cuivrée.",
+            "handle": "gemini-one",
+            "button": "Choisir"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

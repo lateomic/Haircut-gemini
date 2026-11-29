@@ -1,0 +1,15 @@
+{
+  "current": "Default",
+  "presets": {
+    "Default": {
+      "color_background": "#000000",
+      "color_text": "#F3EFE8",
+      "color_muted": "#A39C94",
+      "color_accent": "#FF5A00",
+      "color_copper": "#C87941",
+      "type_display": "Syne",
+      "announcement_enabled": false,
+      "announcement_text": ""
+    }
+  }
+}

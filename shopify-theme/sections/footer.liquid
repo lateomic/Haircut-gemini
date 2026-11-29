@@ -1,0 +1,49 @@
+<footer class="site-footer">
+  <div class="wrap">
+    <a class="brand" href="{{ routes.root_url }}">
+      {% if section.settings.logo != blank %}
+        <img src="{{ section.settings.logo | image_url: width: 320 }}" alt="{{ shop.name | escape }}">
+      {% elsif settings.logo != blank %}
+        <img src="{{ settings.logo | image_url: width: 320 }}" alt="{{ shop.name | escape }}">
+      {% else %}
+        <img src="{{ 'logo-haircut.jpg' | asset_url }}" alt="{{ shop.name | escape }}">
+      {% endif %}
+    </a>
+    <nav aria-label="Pied de page">
+      {% if section.settings.menu != blank %}
+        {% for link in section.settings.menu.links %}
+          <a href="{{ link.url }}">{{ link.title }}</a>
+        {% endfor %}
+      {% else %}
+        <a href="{{ routes.root_url }}#duo">{{ 'header.range' | t }}</a>
+        <a href="{{ routes.root_url }}#savoir-faire">{{ 'header.craft' | t }}</a>
+        <a href="{{ routes.root_url }}#produit">{{ 'header.shop' | t }}</a>
+      {% endif %}
+    </nav>
+    <p class="legal">© {{ 'now' | date: '%Y' }} {{ section.settings.copyright | default: 'HairCut Professionnal' }}</p>
+  </div>
+</footer>
+
+{% schema %}
+{
+  "name": "Pied de page",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "logo",
+      "label": "Logo"
+    },
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "Liens"
+    },
+    {
+      "type": "text",
+      "id": "copyright",
+      "label": "Mention",
+      "default": "HairCut Professionnal"
+    }
+  ]
+}
+{% endschema %}
