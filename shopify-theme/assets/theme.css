@@ -141,12 +141,21 @@ body.has-announcement .site-header { top: 32px; }
   min-width: 72px;
 }
 
+.brand {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
 .brand img {
   height: 54px;
   width: auto;
   max-width: 148px;
   object-fit: contain;
   object-position: left center;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  mix-blend-mode: lighten;
 }
 
 .brand-text {

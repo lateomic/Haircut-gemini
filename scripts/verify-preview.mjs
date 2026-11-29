@@ -132,6 +132,16 @@ const placed = await desktop.evaluate(() => {
     p2: box('[data-fighter="p2"]', { x: 1252, y: 237, h: 584 })
   };
 });
+async function bladeGap(page) {
+  return page.evaluate(() => {
+    const badge = document.querySelector('.hud--p1.player-badge, .hud--p1');
+    const img = document.querySelector('[data-fighter="p1"] img');
+    const badgeBox = badge.getBoundingClientRect();
+    const blade = img.getBoundingClientRect();
+    return blade.top - badgeBox.bottom;
+  });
+}
+
 function closeTo(name, got) {
   const e = got.expect;
   const dx = Math.abs(got.x - e.x);
@@ -146,6 +156,9 @@ closeTo('desktop P2', placed.p2);
 await shot(desktop, 'intro_handoff_select.png');
 await shot(desktop, 'arcade_desktop_select.png');
 await shot(desktop, 'polish_desktop_arena.png');
+const desktopGap = await bladeGap(desktop);
+if (desktopGap < 10) fail('desktop blade clearance ' + desktopGap.toFixed(1) + 'px');
+else ok('desktop blade clearance ' + desktopGap.toFixed(1) + 'px');
 await desktop.click('[data-replay]');
 await desktop.waitForFunction(() => {
   const video = document.querySelector('.arena-intro-video');
@@ -219,7 +232,11 @@ const p1Cover = await desktop.evaluate(() => {
 if (p1Cover > 0.12) fail('desktop loadout covers P1 ' + p1Cover);
 else ok('desktop loadout clears P1');
 await shot(desktop, 'arcade_desktop_p1_locked.png');
+await desktop.waitForTimeout(520);
 await shot(desktop, 'polish_desktop_p1_locked.png');
+const desktopLockedGap = await bladeGap(desktop);
+if (desktopLockedGap < 10) fail('desktop locked blade clearance ' + desktopLockedGap.toFixed(1) + 'px');
+else ok('desktop locked blade clearance ' + desktopLockedGap.toFixed(1) + 'px');
 
 await desktop.click('[data-fighter="p2"]');
 await desktop.waitForSelector('[data-loadout="p2"]:not([hidden])');
@@ -459,9 +476,16 @@ mobileChrome.badges.forEach((badge) => {
 });
 await shot(mobile, 'arcade_mobile_select.png');
 await shot(mobile, 'polish_mobile_arena.png');
+const mobileGap = await bladeGap(mobile);
+if (mobileGap < 8) fail('mobile blade clearance ' + mobileGap.toFixed(1) + 'px');
+else ok('mobile blade clearance ' + mobileGap.toFixed(1) + 'px');
 await mobile.tap('[data-lock="p1"]:not([data-fighter])');
 await mobile.waitForSelector('[data-loadout="p1"]:not([hidden])');
+await mobile.waitForTimeout(520);
 await shot(mobile, 'polish_mobile_p1_locked.png');
+const mobileLockedGap = await bladeGap(mobile);
+if (mobileLockedGap < 8) fail('mobile locked blade clearance ' + mobileLockedGap.toFixed(1) + 'px');
+else ok('mobile locked blade clearance ' + mobileLockedGap.toFixed(1) + 'px');
 await mobile.tap('[data-loadout="p1"] [data-arcade-add]');
 await mobile.waitForSelector('.drawer.is-open');
 const mobileCart = await mobile.locator('.line h3').innerText();

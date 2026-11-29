@@ -153,10 +153,11 @@
 
   function layout() {
     var rect = stage.getBoundingClientRect();
-    var vw = rect.width;
+    var vw = rect.width || window.innerWidth;
     var vh = rect.height;
-    if (!vw || !vh) return;
     var narrow = narrowQuery.matches;
+    if (!vw) return;
+    if (!narrow && !vh) return;
     var scale;
     var tx;
     var ty;
@@ -204,43 +205,27 @@
       var title = root.querySelector('.arena__title');
       var titleBottom = headerH + 28;
       if (title) titleBottom = Math.max(titleBottom, title.getBoundingClientRect().bottom - rect.top);
-      var block = hudH + 8 + (pedestalSrc - clipTopSrc) * scale + 12 + pickH + 8 + toolsH;
-      var availTop = titleBottom + 14;
       var hudTop;
-      var pedestalBottom;
+      var toolsTop = 0;
       if (locked) {
-        var loadoutNeeded = 312;
-        pedestalBottom = vh - loadoutNeeded - 8;
-        ty = pedestalBottom - pedestalSrc * scale;
-        var clipTopLocked = ty + clipTopSrc * scale;
-        hudTop = clipTopLocked - hudH - 8;
-        if (hudTop < availTop) {
-          hudTop = availTop;
-          ty = (hudTop + hudH + 8) - clipTopSrc * scale;
-          pedestalBottom = ty + pedestalSrc * scale;
-        }
+        toolsTop = titleBottom + 12;
+        hudTop = toolsTop + toolsH + 18;
       } else {
-        var extra = Math.max(0, (vh - 16) - availTop - block);
-        hudTop = availTop + extra * 0.5;
-        ty = (hudTop + hudH + 8) - clipTopSrc * scale;
-        pedestalBottom = ty + pedestalSrc * scale;
+        hudTop = titleBottom + 20;
       }
+      var bladeGap = 12;
+      ty = (hudTop + hudH + bladeGap) - clipTopSrc * scale;
+      var pedestalBottom = ty + pedestalSrc * scale;
       if (pick) {
         pick.style.top = Math.round(pedestalBottom + 12) + 'px';
         pick.style.bottom = 'auto';
       }
+      var stackEnd = pedestalBottom + 12 + pickH + 8 + toolsH + 16;
       if (tools) {
-        if (locked) {
-          tools.style.top = '';
-          tools.style.bottom = '';
-          tools.style.left = '';
-          tools.style.right = '';
-        } else {
-          tools.style.top = Math.round(pedestalBottom + 12 + pickH + 8) + 'px';
-          tools.style.bottom = 'auto';
-          tools.style.left = '10px';
-          tools.style.right = '10px';
-        }
+        tools.style.bottom = 'auto';
+        tools.style.left = '10px';
+        tools.style.right = '10px';
+        tools.style.top = Math.round(locked ? toolsTop : (pedestalBottom + 12 + pickH + 8)) + 'px';
       }
       Array.prototype.forEach.call(loadouts, function (panel) {
         if (panel.hasAttribute('hidden')) {
@@ -252,12 +237,16 @@
         var panelTop = pedestalBottom + 10;
         panel.style.top = Math.round(panelTop) + 'px';
         panel.style.bottom = 'auto';
-        panel.style.maxHeight = Math.max(140, vh - panelTop - 12) + 'px';
+        panel.style.maxHeight = 'none';
+        stackEnd = Math.max(stackEnd, panelTop + panel.scrollHeight + 12);
       });
+      var nextH = Math.ceil(stackEnd);
+      if (Math.abs(root.offsetHeight - nextH) > 2) root.style.height = nextH + 'px';
       root._arcadeHudTop = hudTop;
       root._arcadeBadgeW = badgeW;
     }
     root.classList.toggle('is-narrow', narrow);
+    if (!narrow) root.style.height = '';
     plate.style.transform = 'translate(' + tx.toFixed(2) + 'px,' + ty.toFixed(2) + 'px) scale(' + scale.toFixed(5) + ')';
     var stageRect = stage.getBoundingClientRect();
     fighterEls().forEach(function (fighter) {
@@ -278,8 +267,8 @@
         hud.style.right = '';
         var cx = r.left - stageRect.left + r.width / 2;
         var headerHDesktop = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header')) || 72;
-        var top = r.top - stageRect.top - hud.offsetHeight - 8;
-        if (top < headerHDesktop + 8) top = headerHDesktop + 8;
+        var top = r.top - stageRect.top - hud.offsetHeight - 16;
+        if (top < headerHDesktop + 4) top = headerHDesktop + 4;
         hud.style.left = cx.toFixed(2) + 'px';
         hud.style.top = top.toFixed(2) + 'px';
         return;
