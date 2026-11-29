@@ -610,20 +610,37 @@
     right: 10px;
     justify-content: space-between;
   }
-  .arena[data-locked] .arena__tools {
-    top: calc(var(--header) + 6px);
-    bottom: auto;
-    left: auto;
-    right: 8px;
+  .arena[data-locked] .arena__title {
+    top: calc(var(--header) + 4px);
   }
-  .arcade-chip { font-size: 10px; letter-spacing: 0.05em; padding: 8px 8px; }
-  .arena__tabs { display: flex; top: calc(var(--header) + 40px); }
-  .hud { width: min(168px, 44vw); padding: 6px 8px 7px; }
+  .arena[data-locked] .arena__tools {
+    top: calc(var(--header) + 30px);
+    bottom: auto;
+    left: 10px;
+    right: 10px;
+    justify-content: center;
+  }
+  .arcade-chip { font-size: 10px; letter-spacing: 0.04em; padding: 8px 8px; }
+  .arena__tabs { display: none !important; }
+  .hud {
+    width: auto;
+    padding: 6px 7px 7px;
+    box-sizing: border-box;
+  }
   .hud--p1, .hud--p2 { left: auto; right: auto; }
   .hud__player,
-  .hud__role { font-size: 10px; letter-spacing: 0.12em; }
-  .hud__name { font-size: 1.05rem; letter-spacing: 0.05em; }
-  .hud__bar i { width: 7px; height: 9px; }
+  .hud__role {
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+  }
+  .hud__name {
+    font-size: 13px;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+  .hud__bar { gap: 2px; margin-top: 5px; }
+  .hud__bar i { width: 6px; height: 7px; }
   .arena__pick {
     left: 10px;
     right: 10px;
@@ -655,7 +672,7 @@
   .loadout__price { justify-self: start; }
   .loadout__copy { font-size: 12.5px; }
   .loadout__actions { justify-content: stretch; }
-  .loadout__actions .arcade-btn { flex: 1 1 100%; }
+  .loadout__actions .arcade-btn { flex: 1 1 100%; padding: 9px 8px; font-size: 11px; }
   .arena__tabs button { font-size: 11px; padding: 7px 10px; }
   .fighter::after { font-size: 9px; letter-spacing: 0.1em; }
 }

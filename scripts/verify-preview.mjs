@@ -428,11 +428,40 @@ closeTo('mobile P1', mobilePlate.p1);
 closeTo('mobile P2', mobilePlate.p2);
 if (mobileAlign.clipped.length) fail('mobile HUD clipped ' + mobileAlign.clipped.join(' | '));
 else ok('mobile HUD text fits');
+const mobileChrome = await mobile.evaluate(() => {
+  const badges = Array.from(document.querySelectorAll('.player-badge')).map((badge) => {
+    const rect = badge.getBoundingClientRect();
+    return {
+      left: rect.left,
+      right: rect.right,
+      text: badge.innerText.replace(/\s+/g, ' ').trim(),
+      overflow: badge.scrollWidth > badge.clientWidth + 1
+    };
+  });
+  return {
+    scrollWidth: document.documentElement.scrollWidth,
+    innerWidth: window.innerWidth,
+    tabs: document.querySelectorAll('.arena__tabs button').length
+      ? getComputedStyle(document.querySelector('.arena__tabs')).display
+      : 'none',
+    badges
+  };
+});
+if (mobileChrome.scrollWidth > mobileChrome.innerWidth) {
+  fail('mobile horizontal scroll ' + mobileChrome.scrollWidth + ' > ' + mobileChrome.innerWidth);
+} else ok('mobile scrollWidth ' + mobileChrome.scrollWidth + ' <= ' + mobileChrome.innerWidth);
+if (mobileChrome.tabs !== 'none') fail('mobile P1/P2 tabs still visible');
+else ok('mobile duplicate tabs hidden');
+mobileChrome.badges.forEach((badge) => {
+  if (badge.left < 8 || badge.right > 382 || badge.overflow) {
+    fail('mobile badge overflow ' + JSON.stringify(badge));
+  } else ok('mobile badge in frame ' + badge.text + ' [' + badge.left.toFixed(1) + ', ' + badge.right.toFixed(1) + ']');
+});
 await shot(mobile, 'arcade_mobile_select.png');
 await shot(mobile, 'polish_mobile_arena.png');
-await mobile.tap('[data-arcade-tab="p1"]');
 await mobile.tap('[data-lock="p1"]:not([data-fighter])');
 await mobile.waitForSelector('[data-loadout="p1"]:not([hidden])');
+await shot(mobile, 'polish_mobile_p1_locked.png');
 await mobile.tap('[data-loadout="p1"] [data-arcade-add]');
 await mobile.waitForSelector('.drawer.is-open');
 const mobileCart = await mobile.locator('.line h3').innerText();

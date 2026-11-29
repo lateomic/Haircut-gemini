@@ -93,13 +93,13 @@
     <button type="button" role="tab" data-arcade-tab="p2" aria-selected="false">P2 · GEMINI ONE</button>
   </div>
 
-  <div class="hud hud--p1" data-hud="p1">
+  <div class="hud hud--p1 player-badge" data-hud="p1">
     <p class="hud__player">PLAYER 1</p>
     <p class="hud__name">{{ section.settings.p1_name | escape }}</p>
     <div class="hud__bar" aria-hidden="true">{% for i in (1..10) %}<i></i>{% endfor %}</div>
     <p class="hud__role">{{ section.settings.p1_role | escape }}</p>
   </div>
-  <div class="hud hud--p2" data-hud="p2">
+  <div class="hud hud--p2 player-badge" data-hud="p2">
     <p class="hud__player">PLAYER 2</p>
     <p class="hud__name">{{ section.settings.p2_name | escape }}</p>
     <div class="hud__bar" aria-hidden="true">{% for i in (1..10) %}<i></i>{% endfor %}</div>
