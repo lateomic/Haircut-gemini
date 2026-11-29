@@ -157,9 +157,14 @@
     var hideFor = new Set();
     var syncSticky = function () {
       var heroStill = false;
+      var arena = document.getElementById('arena');
+      if (arena) {
+        var arenaRect = arena.getBoundingClientRect();
+        if (arenaRect.bottom > window.innerHeight * 0.55) heroStill = true;
+      }
       if (heroTrack) {
         var rect = heroTrack.getBoundingClientRect();
-        heroStill = rect.bottom > window.innerHeight * 0.72;
+        heroStill = heroStill || rect.bottom > window.innerHeight * 0.72;
       }
       sticky.classList.toggle('is-dormant', heroStill);
       sticky.classList.toggle('is-hidden', !heroStill && hideFor.size > 0);

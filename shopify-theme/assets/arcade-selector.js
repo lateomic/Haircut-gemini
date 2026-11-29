@@ -1,0 +1,600 @@
+/* Character-select arena for HAIRCUT Gemini.
+   Shared by the Shopify theme and the interactive preview.
+   Voxel burst + hover / keyboard / tap lock-in. No external audio. */
+(function () {
+  var root = document.querySelector('[data-arcade]');
+  if (!root) return;
+
+  var stage = root.querySelector('[data-arcade-stage]');
+  var bg = root.querySelector('.arena__bg');
+  var canvas = root.querySelector('[data-arcade-canvas]');
+  if (!stage || !bg || !canvas) return;
+
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var narrowQuery = window.matchMedia('(max-width: 820px)');
+  var ctx = canvas.getContext('2d', { alpha: true });
+  var SRC_W = 1920;
+  var SRC_H = 1080;
+  var particles = [];
+  var anchors = { p1: { x: 0, y: 0 }, p2: { x: 0, y: 0 } };
+  var hot = null;
+  var locked = null;
+  var soundOn = true;
+  var audioCtx = null;
+  var raf = 0;
+  var last = 0;
+  var introUntil = 0;
+  var ready = false;
+  var cssW = 1;
+  var cssH = 1;
+
+  var CYAN = ['#e7fdff', '#00f0ff', '#067888'];
+  var PINK = ['#ffd6ea', '#ff2a85', '#8d1248'];
+
+  function parsePair(value, fallback) {
+    if (!value) return fallback;
+    var bits = value.split(',');
+    var x = parseFloat(bits[0]);
+    var y = parseFloat(bits[1]);
+    if (!isFinite(x) || !isFinite(y)) return fallback;
+    return { x: x, y: y };
+  }
+
+  var anchorImg = {
+    p1: parsePair(stage.getAttribute('data-anchor-p1'), { x: 0.322, y: 0.742 }),
+    p2: parsePair(stage.getAttribute('data-anchor-p2'), { x: 0.678, y: 0.742 })
+  };
+
+  function fighterEls() {
+    return Array.prototype.slice.call(root.querySelectorAll('[data-fighter]'));
+  }
+
+  function playerMeta(id) {
+    return {
+      key: root.getAttribute('data-' + id + '-key') || id,
+      title: root.getAttribute('data-' + id + '-title') || id,
+      role: root.getAttribute('data-' + id + '-role') || '',
+      price: root.getAttribute('data-' + id + '-price') || 'Tarif configuré sur Shopify',
+      image: root.getAttribute('data-' + id + '-image') || '',
+      variant: root.getAttribute('data-' + id + '-variant') || ''
+    };
+  }
+
+  function ensureAudio() {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    try {
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  function blip(freq, dur, type, delay) {
+    if (!soundOn) return;
+    var ac = ensureAudio();
+    if (!ac) return;
+    var t = ac.currentTime + (delay || 0);
+    var osc = ac.createOscillator();
+    var gain = ac.createGain();
+    osc.type = type || 'square';
+    osc.frequency.setValueAtTime(freq, t);
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(0.055, t + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.connect(gain);
+    gain.connect(ac.destination);
+    osc.start(t);
+    osc.stop(t + dur + 0.03);
+  }
+
+  function playHover(id) {
+    blip(id === 'p2' ? 740 : 988, 0.07, 'square', 0);
+  }
+
+  function playLock() {
+    blip(523.25, 0.12, 'square', 0);
+    blip(783.99, 0.16, 'square', 0.09);
+    blip(1046.5, 0.32, 'triangle', 0.18);
+  }
+
+  function resizeCanvas() {
+    var rect = stage.getBoundingClientRect();
+    cssW = Math.max(1, rect.width);
+    cssH = Math.max(1, rect.height);
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var w = Math.max(1, Math.round(cssW * dpr));
+    var h = Math.max(1, Math.round(cssH * dpr));
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+    }
+    canvas.style.width = cssW + 'px';
+    canvas.style.height = cssH + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function contentBottomLimit() {
+    var stageRect = stage.getBoundingClientRect();
+    var limit = stageRect.height - 8;
+    var nodes = root.querySelectorAll('.arena__pick, [data-loadout]:not([hidden])');
+    Array.prototype.forEach.call(nodes, function (el) {
+      if (el.offsetParent === null) return;
+      var top = el.getBoundingClientRect().top - stageRect.top;
+      if (top > 40) limit = Math.min(limit, top - 10);
+    });
+    return limit;
+  }
+
+  function contentTopLimit() {
+    var stageRect = stage.getBoundingClientRect();
+    var limit = 0;
+    var nodes = root.querySelectorAll('.arena__top, .arena__tabs, .hud');
+    Array.prototype.forEach.call(nodes, function (el) {
+      if (el.classList.contains('arena__tabs') && !narrowQuery.matches) return;
+      var rect = el.getBoundingClientRect();
+      if (rect.height < 2) return;
+      limit = Math.max(limit, rect.bottom - stageRect.top);
+    });
+    return limit + 8;
+  }
+
+  function layout() {
+    var rect = stage.getBoundingClientRect();
+    var vw = rect.width;
+    var vh = rect.height;
+    if (!vw || !vh) return;
+    var narrow = narrowQuery.matches;
+    var scale;
+    var imgLeft;
+    var imgTop;
+    var dw;
+    var dh;
+
+    if (!narrow) {
+      scale = Math.max(vw / SRC_W, vh / SRC_H);
+      dw = SRC_W * scale;
+      dh = SRC_H * scale;
+      imgLeft = (vw - dw) / 2;
+      imgTop = (vh - dh) / 2;
+      if (locked) {
+        var panel = root.querySelector('[data-loadout="' + locked + '"]');
+        if (panel && !panel.hasAttribute('hidden')) {
+          var panelTop = panel.getBoundingClientRect().top - rect.top;
+          var footNow = imgTop + anchorImg.p1.y * dh;
+          var desiredFoot = panelTop - 86;
+          if (footNow > desiredFoot) imgTop -= footNow - desiredFoot;
+        }
+      }
+    } else {
+      var viewFrom = 0.15;
+      var viewTo = 0.85;
+      scale = vw / ((viewTo - viewFrom) * SRC_W);
+      dw = SRC_W * scale;
+      dh = SRC_H * scale;
+      imgLeft = -viewFrom * dw;
+      var stageTop = rect.top;
+      var pick = root.querySelector('.arena__pick');
+      var obstacleTop = vh - 12;
+      if (pick && pick.offsetParent !== null && !locked) {
+        obstacleTop = Math.min(obstacleTop, pick.getBoundingClientRect().top - stageTop);
+      }
+      if (locked) {
+        var openPanel = root.querySelector('[data-loadout="' + locked + '"]');
+        if (openPanel && !openPanel.hasAttribute('hidden')) {
+          obstacleTop = Math.min(obstacleTop, openPanel.getBoundingClientRect().top - stageTop);
+        }
+      }
+      var imageBottom = obstacleTop - 2;
+      imgTop = imageBottom - dh;
+      var footNow = imgTop + anchorImg.p1.y * dh;
+      var maxFoot = obstacleTop - 54;
+      if (footNow > maxFoot) imgTop -= footNow - maxFoot;
+      var minFoot = contentTopLimit() + Math.min(210, vh * 0.26);
+      footNow = imgTop + anchorImg.p1.y * dh;
+      if (footNow < minFoot) imgTop += minFoot - footNow;
+    }
+
+    root.classList.toggle('is-narrow', narrow);
+
+    bg.style.width = dw + 'px';
+    bg.style.height = dh + 'px';
+    bg.style.left = imgLeft + 'px';
+    bg.style.top = imgTop + 'px';
+
+    function anchorPoint(imgPos) {
+      return {
+        x: imgLeft + imgPos.x * dw,
+        y: imgTop + imgPos.y * dh
+      };
+    }
+
+    anchors.p1 = anchorPoint(anchorImg.p1);
+    anchors.p2 = anchorPoint(anchorImg.p2);
+
+    var gap = Math.abs(anchors.p2.x - anchors.p1.x);
+    var topLimit = contentTopLimit() + (locked ? 48 : 4);
+    var bottomLimit = contentBottomLimit();
+
+    fighterEls().forEach(function (fighter) {
+      var id = fighter.getAttribute('data-fighter');
+      var anchor = anchors[id];
+      if (!anchor) return;
+      var footX = parseFloat(fighter.getAttribute('data-foot-x')) || 0.5;
+      var footY = parseFloat(fighter.getAttribute('data-foot-y')) || 0.99;
+      var img = fighter.querySelector('img');
+      var naturalW = img && img.naturalWidth ? img.naturalWidth : (id === 'p2' ? 337 : 480);
+      var naturalH = img && img.naturalHeight ? img.naturalHeight : (id === 'p2' ? 1120 : 1200);
+      var aspect = naturalW / naturalH;
+      var desired = narrow ? vh * 0.46 : Math.min(vh * 0.5, 520);
+      var maxH = (anchor.y - topLimit) / footY;
+      var h = Math.max(96, Math.min(desired, maxH));
+      if (anchor.y > bottomLimit - 4) {
+        h = Math.min(h, Math.max(96, (bottomLimit - topLimit) * 0.92));
+      }
+      var maxW = Math.max(72, gap * (narrow ? 0.74 : 0.46));
+      if (h * aspect > maxW) h = maxW / aspect;
+      var w = h * aspect;
+      fighter.style.width = w + 'px';
+      fighter.style.height = h + 'px';
+      fighter.style.left = (anchor.x - w * footX) + 'px';
+      fighter.style.top = (anchor.y - h * footY) + 'px';
+    });
+
+    ['p1', 'p2'].forEach(function (id) {
+      var glow = root.querySelector('[data-glow="' + id + '"]');
+      if (!glow) return;
+      var fighter = root.querySelector('[data-fighter="' + id + '"]');
+      var w = fighter ? fighter.getBoundingClientRect().width : 140;
+      glow.style.width = Math.max(120, w * 1.15) + 'px';
+      glow.style.height = Math.max(36, w * 0.28) + 'px';
+      glow.style.left = anchors[id].x + 'px';
+      glow.style.top = anchors[id].y + 'px';
+    });
+
+    resizeCanvas();
+  }
+
+  function spawnBurst(id, count, speed) {
+    var origin = anchors[id];
+    var palette = id === 'p2' ? PINK : CYAN;
+    for (var i = 0; i < count; i++) {
+      var angle = Math.random() * Math.PI * 2;
+      var vel = (speed || 220) * (0.35 + Math.random());
+      particles.push({
+        x: origin.x + (Math.random() - 0.5) * 24,
+        y: origin.y + (Math.random() - 0.5) * 12,
+        vx: Math.cos(angle) * vel,
+        vy: Math.sin(angle) * vel * 0.72 - 90,
+        size: 4 + Math.random() * 8,
+        life: 0.7 + Math.random() * 1.05,
+        age: 0,
+        palette: palette,
+        spin: (Math.random() - 0.5) * 2.4,
+        rise: false
+      });
+    }
+  }
+
+  function spawnSpark(id) {
+    var origin = anchors[id];
+    particles.push({
+      x: origin.x + (Math.random() - 0.5) * 46,
+      y: origin.y + (Math.random() - 0.2) * 8,
+      vx: (Math.random() - 0.5) * 18,
+      vy: -28 - Math.random() * 70,
+      size: 3 + Math.random() * 4,
+      life: 0.9 + Math.random() * 0.8,
+      age: 0,
+      palette: id === 'p2' ? PINK : CYAN,
+      spin: (Math.random() - 0.5) * 1.2,
+      rise: true
+    });
+  }
+
+  function drawVoxel(p, alpha) {
+    var s = Math.max(2, Math.round(p.size));
+    var x = Math.round(p.x);
+    var y = Math.round(p.y);
+    var z = Math.round(s * 0.42);
+    ctx.globalAlpha = alpha;
+    ctx.beginPath();
+    ctx.moveTo(x, y - z);
+    ctx.lineTo(x + s, y - z * 0.35);
+    ctx.lineTo(x, y + z * 0.2);
+    ctx.lineTo(x - s, y - z * 0.35);
+    ctx.closePath();
+    ctx.fillStyle = p.palette[0];
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(x - s, y - z * 0.35);
+    ctx.lineTo(x, y + z * 0.2);
+    ctx.lineTo(x, y + z * 0.2 + s);
+    ctx.lineTo(x - s, y - z * 0.35 + s);
+    ctx.closePath();
+    ctx.fillStyle = p.palette[1];
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(x + s, y - z * 0.35);
+    ctx.lineTo(x, y + z * 0.2);
+    ctx.lineTo(x, y + z * 0.2 + s);
+    ctx.lineTo(x + s, y - z * 0.35 + s);
+    ctx.closePath();
+    ctx.fillStyle = p.palette[2];
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+
+  function tick(now) {
+    var dt = last ? Math.min(0.034, (now - last) / 1000) : 0.016;
+    last = now;
+    ctx.setTransform(canvas.width / cssW, 0, 0, canvas.height / cssH, 0, 0);
+    ctx.clearRect(0, 0, cssW, cssH);
+
+    if (!reduced && ready && now >= introUntil && root.getAttribute('data-phase') !== 'live') {
+      root.setAttribute('data-phase', 'live');
+    }
+
+    if (!reduced && ready && root.getAttribute('data-phase') === 'live') {
+      var ids = hot ? [hot] : ['p1', 'p2'];
+      ids.forEach(function (id) {
+        if (Math.random() < 0.55) spawnSpark(id);
+      });
+    }
+
+    var next = [];
+    for (var i = 0; i < particles.length; i++) {
+      var p = particles[i];
+      p.age += dt;
+      if (p.age >= p.life) continue;
+      p.vy += (p.rise ? 18 : 70) * dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vx *= 0.985;
+      var alpha = 1 - p.age / p.life;
+      alpha = alpha * alpha;
+      if (alpha > 0.02) drawVoxel(p, Math.min(1, alpha * 1.15));
+      next.push(p);
+    }
+    if (next.length > 260) next = next.slice(next.length - 260);
+    particles = next;
+    raf = window.requestAnimationFrame(tick);
+  }
+
+  function startLoop() {
+    if (raf || reduced) return;
+    raf = window.requestAnimationFrame(tick);
+  }
+
+  function playIntro() {
+    particles = [];
+    ready = false;
+    root.setAttribute('data-phase', 'boot');
+    layout();
+    if (reduced) {
+      root.setAttribute('data-ready', '1');
+      root.setAttribute('data-phase', 'live');
+      ready = true;
+      return;
+    }
+    window.requestAnimationFrame(function () {
+      root.setAttribute('data-ready', '1');
+      root.setAttribute('data-phase', 'intro');
+      ready = true;
+      introUntil = performance.now() + 2000;
+      spawnBurst('p1', 72, 280);
+      spawnBurst('p2', 72, 280);
+      window.setTimeout(function () {
+        if (root.getAttribute('data-phase') === 'intro') {
+          spawnBurst('p1', 36, 180);
+          spawnBurst('p2', 36, 180);
+        }
+      }, 380);
+      startLoop();
+    });
+  }
+
+  function paintHot() {
+    root.setAttribute('data-hot', hot || '');
+    var huds = root.querySelectorAll('[data-hud]');
+    Array.prototype.forEach.call(huds, function (hud) {
+      hud.classList.toggle('is-hot', hud.getAttribute('data-hud') === hot);
+    });
+    var tabs = root.querySelectorAll('[data-arcade-tab]');
+    Array.prototype.forEach.call(tabs, function (tab) {
+      var on = tab.getAttribute('data-arcade-tab') === hot;
+      tab.classList.toggle('is-on', on);
+      tab.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+  }
+
+  function setHot(id, play) {
+    if (id === hot) return;
+    hot = id;
+    paintHot();
+    if (play && id) playHover(id);
+  }
+
+  function syncBuy(id) {
+    var handle = playerMeta(id).key;
+    var input = document.querySelector('[data-product-buy] input[data-handle="' + handle + '"]');
+    if (!input) return;
+    input.checked = true;
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
+  function showLoadout(id) {
+    var panels = root.querySelectorAll('[data-loadout]');
+    Array.prototype.forEach.call(panels, function (panel) {
+      if (panel.getAttribute('data-loadout') === id) panel.removeAttribute('hidden');
+      else panel.setAttribute('hidden', '');
+    });
+  }
+
+  function lock(id) {
+    if (!id) return;
+    var changed = locked !== id;
+    locked = id;
+    hot = id;
+    root.setAttribute('data-locked', id);
+    paintHot();
+    showLoadout(id);
+    syncBuy(id);
+    layout();
+    if (changed) playLock();
+  }
+
+  function arenaEngaged() {
+    var rect = root.getBoundingClientRect();
+    return rect.top < window.innerHeight * 0.45 && rect.bottom > window.innerHeight * 0.5;
+  }
+
+  fighterEls().forEach(function (fighter) {
+    var id = fighter.getAttribute('data-fighter');
+    fighter.addEventListener('pointerenter', function () { setHot(id, true); });
+    fighter.addEventListener('pointerleave', function (event) {
+      var next = event.relatedTarget && event.relatedTarget.closest
+        ? event.relatedTarget.closest('[data-fighter]')
+        : null;
+      if (next) return;
+      setHot(locked, false);
+    });
+    fighter.addEventListener('click', function () { lock(id); });
+  });
+
+  root.querySelectorAll('[data-lock]').forEach(function (btn) {
+    if (btn.hasAttribute('data-fighter')) return;
+    btn.addEventListener('click', function () {
+      lock(btn.getAttribute('data-lock'));
+    });
+  });
+
+  root.querySelectorAll('[data-arcade-tab]').forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      var id = tab.getAttribute('data-arcade-tab');
+      if (hot === id) lock(id);
+      else setHot(id, true);
+    });
+  });
+
+  var replay = root.querySelector('[data-replay]');
+  if (replay) replay.addEventListener('click', function () { playIntro(); });
+
+  var soundBtn = root.querySelector('[data-sound]');
+  if (soundBtn) {
+    soundBtn.addEventListener('click', function () {
+      soundOn = !soundOn;
+      soundBtn.textContent = soundOn ? 'SON ON' : 'SON OFF';
+      soundBtn.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
+      if (soundOn) playHover('p1');
+    });
+  }
+
+  root.querySelectorAll('[data-arcade-add]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var id = btn.getAttribute('data-arcade-add');
+      var meta = playerMeta(id);
+      var panel = root.querySelector('[data-loadout="' + id + '"]');
+      var status = panel ? panel.querySelector('[data-status]') : null;
+      if (status) status.textContent = '';
+      if (!window.HaircutCart) return;
+      var preview = document.body.dataset.preview === 'true';
+      var done = function () { window.HaircutCart.open(); };
+      var fail = function (err) {
+        if (status) status.textContent = err && err.message ? err.message : 'Ajout impossible.';
+      };
+      if (preview) {
+        window.HaircutCart.addPreview({
+          key: meta.key,
+          title: meta.title,
+          subtitle: meta.role,
+          image: meta.image,
+          priceLabel: meta.price
+        }, 1).then(done).catch(fail);
+        return;
+      }
+      if (!/^\d+$/.test(meta.variant)) {
+        if (status) status.textContent = 'Associez un produit Shopify pour activer l’achat.';
+        return;
+      }
+      window.HaircutCart.addShopify(meta.variant, 1).then(done).catch(fail);
+    });
+  });
+
+  var packBtn = root.querySelector('[data-arcade-pack]');
+  if (packBtn) {
+    packBtn.addEventListener('click', function () {
+      var input = document.querySelector('[data-product-buy] input[data-handle="pack-duo"]');
+      if (input) {
+        input.checked = true;
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      var target = document.getElementById('produit');
+      if (target) target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+    });
+  }
+
+  root.querySelectorAll('[data-arcade-inspect]').forEach(function (link) {
+    link.addEventListener('click', function (event) {
+      var target = document.getElementById('hero');
+      if (!target) return;
+      event.preventDefault();
+      target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+    });
+  });
+
+  document.addEventListener('keydown', function (event) {
+    if (!arenaEngaged()) return;
+    if (event.target && event.target.closest && event.target.closest('input, textarea, select')) return;
+    if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      setHot('p1', true);
+    } else if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      setHot('p2', true);
+    } else if (event.key === 'Enter' && !event.repeat) {
+      if (event.target && event.target.closest && event.target.closest('button, a')) return;
+      if (!hot) return;
+      event.preventDefault();
+      lock(hot);
+    }
+  });
+
+  window.__HAIRCUT_ARCADE = {
+    get phase() { return root.getAttribute('data-phase'); },
+    get hot() { return hot; },
+    get locked() { return locked; },
+    get anchors() { return anchors; },
+    lock: lock,
+    replay: playIntro,
+    layout: layout
+  };
+
+  fighterEls().forEach(function (fighter) {
+    var img = fighter.querySelector('img');
+    if (!img || img.complete) return;
+    img.addEventListener('load', layout);
+  });
+
+  paintHot();
+  playIntro();
+  window.addEventListener('resize', layout);
+  if (window.ResizeObserver) {
+    var observer = new ResizeObserver(function () { layout(); });
+    observer.observe(stage);
+  }
+  if (narrowQuery.addEventListener) narrowQuery.addEventListener('change', layout);
+  else if (narrowQuery.addListener) narrowQuery.addListener(layout);
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) {
+      if (raf) window.cancelAnimationFrame(raf);
+      raf = 0;
+      last = 0;
+    } else if (!reduced && ready) {
+      startLoop();
+    }
+  });
+})();

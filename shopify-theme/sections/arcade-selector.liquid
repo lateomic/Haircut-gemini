@@ -1,0 +1,275 @@
+{%- liquid
+  assign gemini = section.settings.product_gemini
+  assign one = section.settings.product_one
+  assign p1_price = 'products.price_pending' | t
+  assign p2_price = 'products.price_pending' | t
+  assign p1_variant = ''
+  assign p2_variant = ''
+  if gemini != blank
+    assign p1_price = gemini.price | money
+    assign p1_variant = gemini.selected_or_first_available_variant.id
+  endif
+  if one != blank
+    assign p2_price = one.price | money
+    assign p2_variant = one.selected_or_first_available_variant.id
+  endif
+  assign p1_image = 'player1-gemini.webp' | asset_url
+  assign p2_image = 'player2-gemini-one.webp' | asset_url
+  assign arena_bg = 'arena-bg.webp' | asset_url
+-%}
+
+<section
+  id="arena"
+  class="arena"
+  data-arcade
+  data-phase="boot"
+  data-p1-key="gemini"
+  data-p1-title="{{ section.settings.p1_title | escape }}"
+  data-p1-role="{{ section.settings.p1_role | escape }}"
+  data-p1-price="{{ p1_price | escape }}"
+  data-p1-image="{{ p1_image }}"
+  data-p1-variant="{{ p1_variant }}"
+  data-p2-key="gemini-one"
+  data-p2-title="{{ section.settings.p2_title | escape }}"
+  data-p2-role="{{ section.settings.p2_role | escape }}"
+  data-p2-price="{{ p2_price | escape }}"
+  data-p2-image="{{ p2_image }}"
+  data-p2-variant="{{ p2_variant }}"
+  aria-label="{{ section.settings.aria_label | escape }}"
+>
+  <div
+    class="arena__stage"
+    data-arcade-stage
+    data-anchor-p1="0.322,0.742"
+    data-anchor-p2="0.678,0.742"
+  >
+    <img class="arena__bg" src="{{ arena_bg }}" alt="" width="1920" height="1080">
+    <canvas class="arena__fx" data-arcade-canvas aria-hidden="true"></canvas>
+    <div class="pedestal-glow pedestal-glow--p1" data-glow="p1"></div>
+    <div class="pedestal-glow pedestal-glow--p2" data-glow="p2"></div>
+    <button
+      type="button"
+      class="fighter fighter--p1"
+      data-fighter="p1"
+      data-lock="p1"
+      data-foot-x="0.583"
+      data-foot-y="0.992"
+    >
+      <img
+        src="{{ p1_image }}"
+        alt="{{ section.settings.p1_alt | escape }}"
+        width="480"
+        height="1200"
+      >
+    </button>
+    <button
+      type="button"
+      class="fighter fighter--p2"
+      data-fighter="p2"
+      data-lock="p2"
+      data-foot-x="0.498"
+      data-foot-y="0.992"
+    >
+      <img
+        src="{{ p2_image }}"
+        alt="{{ section.settings.p2_alt | escape }}"
+        width="337"
+        height="1120"
+      >
+    </button>
+  </div>
+
+  <div class="arena__top">
+    <button type="button" class="arcade-chip" data-replay>{{ section.settings.replay_label | escape }}</button>
+    <p class="arena__title">{{ section.settings.title | escape }}</p>
+    <button type="button" class="arcade-chip" data-sound aria-pressed="true">SON ON</button>
+  </div>
+
+  <div class="arena__tabs" role="tablist" aria-label="Joueurs">
+    <button type="button" role="tab" data-arcade-tab="p1" aria-selected="false">P1 · GEMINI</button>
+    <button type="button" role="tab" data-arcade-tab="p2" aria-selected="false">P2 · GEMINI ONE</button>
+  </div>
+
+  <div class="hud hud--p1" data-hud="p1">
+    <p class="hud__player">PLAYER 1</p>
+    <p class="hud__name">{{ section.settings.p1_name | escape }}</p>
+    <div class="hud__bar" aria-hidden="true">{% for i in (1..10) %}<i></i>{% endfor %}</div>
+    <p class="hud__role">{{ section.settings.p1_role | escape }}</p>
+  </div>
+  <div class="hud hud--p2" data-hud="p2">
+    <p class="hud__player">PLAYER 2</p>
+    <p class="hud__name">{{ section.settings.p2_name | escape }}</p>
+    <div class="hud__bar" aria-hidden="true">{% for i in (1..10) %}<i></i>{% endfor %}</div>
+    <p class="hud__role">{{ section.settings.p2_role | escape }}</p>
+  </div>
+
+  <div class="arena__pick">
+    <button type="button" class="arcade-btn arcade-btn--cyan" data-lock="p1">{{ section.settings.p1_select | escape }}</button>
+    <button type="button" class="arcade-btn arcade-btn--pink" data-lock="p2">{{ section.settings.p2_select | escape }}</button>
+  </div>
+
+  <div class="loadout loadout--p1" data-loadout="p1" hidden>
+    <p class="loadout__stamp">LOCKED IN</p>
+    <div class="loadout__main">
+      <p class="loadout__kicker">PLAYER 1 · {{ section.settings.p1_role | escape }}</p>
+      <h3>{{ section.settings.p1_name | escape }}</h3>
+      <p class="loadout__copy">{{ section.settings.p1_copy | escape }}</p>
+    </div>
+    <p class="loadout__price">{{ p1_price }}</p>
+    <div class="loadout__actions">
+      <button type="button" class="arcade-btn arcade-btn--cyan" data-arcade-add="p1">{{ section.settings.add_label | escape }}</button>
+      <button type="button" class="arcade-btn arcade-btn--ghost" data-arcade-pack>{{ section.settings.pack_label | escape }}</button>
+      <a class="arcade-btn arcade-btn--ghost" href="#hero" data-arcade-inspect>{{ section.settings.inspect_label | escape }}</a>
+    </div>
+    <p class="loadout__status" data-status role="status"></p>
+  </div>
+
+  <div class="loadout loadout--p2" data-loadout="p2" hidden>
+    <p class="loadout__stamp">LOCKED IN</p>
+    <div class="loadout__main">
+      <p class="loadout__kicker">PLAYER 2 · {{ section.settings.p2_role | escape }}</p>
+      <h3>{{ section.settings.p2_name | escape }}</h3>
+      <p class="loadout__copy">{{ section.settings.p2_copy | escape }}</p>
+    </div>
+    <p class="loadout__price">{{ p2_price }}</p>
+    <div class="loadout__actions">
+      <button type="button" class="arcade-btn arcade-btn--pink" data-arcade-add="p2">{{ section.settings.add_label | escape }}</button>
+      <button type="button" class="arcade-btn arcade-btn--ghost" data-arcade-pack>{{ section.settings.pack_label | escape }}</button>
+      <a class="arcade-btn arcade-btn--ghost" href="#hero" data-arcade-inspect>{{ section.settings.inspect_label | escape }}</a>
+    </div>
+    <p class="loadout__status" data-status role="status"></p>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Sélecteur arcade",
+  "tag": "section",
+  "class": "section-arcade",
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Titre",
+      "default": "CHOISISSEZ VOTRE ARME"
+    },
+    {
+      "type": "text",
+      "id": "aria_label",
+      "label": "Libellé accessible",
+      "default": "Sélecteur arcade — Player 1 Gemini contre Player 2 Gemini One"
+    },
+    {
+      "type": "text",
+      "id": "replay_label",
+      "label": "Bouton intro",
+      "default": "REJOUER L'INTRO"
+    },
+    {
+      "type": "text",
+      "id": "p1_title",
+      "label": "Player 1 — titre panier",
+      "default": "Gemini"
+    },
+    {
+      "type": "text",
+      "id": "p1_name",
+      "label": "Player 1 — nom HUD",
+      "default": "GEMINI"
+    },
+    {
+      "type": "text",
+      "id": "p1_role",
+      "label": "Player 1 — rôle",
+      "default": "LA COUPE"
+    },
+    {
+      "type": "textarea",
+      "id": "p1_copy",
+      "label": "Player 1 — détail",
+      "default": "Corps noir mat, levier latéral CLASSIC, fenêtre transparente gravée HAIRCUT, bobine cuivre, socle de charge."
+    },
+    {
+      "type": "text",
+      "id": "p1_alt",
+      "label": "Player 1 — texte alternatif",
+      "default": "HAIRCUT GEMINI, levier latéral CLASSIC, fenêtre gravée HAIRCUT, bobine cuivre"
+    },
+    {
+      "type": "text",
+      "id": "p1_select",
+      "label": "Player 1 — bouton",
+      "default": "SÉLECTIONNER PLAYER 1"
+    },
+    {
+      "type": "product",
+      "id": "product_gemini",
+      "label": "Produit Gemini"
+    },
+    {
+      "type": "text",
+      "id": "p2_title",
+      "label": "Player 2 — titre panier",
+      "default": "Gemini One"
+    },
+    {
+      "type": "text",
+      "id": "p2_name",
+      "label": "Player 2 — nom HUD",
+      "default": "GEMINI ONE"
+    },
+    {
+      "type": "text",
+      "id": "p2_role",
+      "label": "Player 2 — rôle",
+      "default": "LA FINITION"
+    },
+    {
+      "type": "textarea",
+      "id": "p2_copy",
+      "label": "Player 2 — détail",
+      "default": "Silhouette fine sans levier latéral, lame en T exposée, fenêtre transparente gravée HAIRCUT, bobine cuivre."
+    },
+    {
+      "type": "text",
+      "id": "p2_alt",
+      "label": "Player 2 — texte alternatif",
+      "default": "HAIRCUT GEMINI ONE, sans levier latéral, lame en T exposée, fenêtre gravée HAIRCUT, bobine cuivre"
+    },
+    {
+      "type": "text",
+      "id": "p2_select",
+      "label": "Player 2 — bouton",
+      "default": "SÉLECTIONNER PLAYER 2"
+    },
+    {
+      "type": "product",
+      "id": "product_one",
+      "label": "Produit Gemini One"
+    },
+    {
+      "type": "text",
+      "id": "add_label",
+      "label": "Ajouter au panier",
+      "default": "AJOUTER AU PANIER"
+    },
+    {
+      "type": "text",
+      "id": "pack_label",
+      "label": "Pack duo",
+      "default": "VOIR LE PACK DUO (P1 + P2)"
+    },
+    {
+      "type": "text",
+      "id": "inspect_label",
+      "label": "Inspection moteur",
+      "default": "INSPECTER LE MOTEUR 3D ↓"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Sélecteur arcade"
+    }
+  ]
+}
+{% endschema %}

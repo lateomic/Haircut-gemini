@@ -1,6 +1,6 @@
 # HAIRCUT PROFESSIONNAL — Gemini
 
-Thème Shopify Online Store 2.0 et aperçu interactif pour **Gemini** et **Gemini One**. Fond noir pur, accents orange `#FF5A00` et cuivre `#C87941`, hero canvas piloté par le défilement.
+Thème Shopify Online Store 2.0 et aperçu interactif pour **Gemini** et **Gemini One**. L’accueil est un sélecteur arcade synthwave (Player 1 Gemini contre Player 2 Gemini One), puis l’inspection 3D de 121 frames sur le moteur cuivre. Palette : encre `#05050A`, cyan `#00F0FF`, rose `#FF2A85`, cuivre `#C87941`.
 
 ## Aperçu local
 
@@ -11,7 +11,7 @@ npm start
 
 Le serveur écoute sur `0.0.0.0` et le port `PORT` (3000 par défaut). Ouvrir `http://127.0.0.1:3000`.
 
-L’aperçu reprend le même CSS, le même moteur `scroll-hero-3d.js`, le sélecteur Gemini / Gemini One / Pack Duo et le tiroir panier. Les tarifs ne sont pas inventés : le libellé affiché est « Tarif configuré sur Shopify ».
+L’aperçu reprend le même CSS, `arcade-selector.js`, le moteur `scroll-hero-3d.js`, le sélecteur Gemini / Gemini One / Pack Duo et le tiroir panier. Les tarifs ne sont pas inventés : le libellé affiché est « Tarif configuré sur Shopify ». Le dossier `shopify-theme/assets/` reste plat (aucun sous-dossier).
 
 ## Importer le thème dans Shopify
 
@@ -34,7 +34,8 @@ Dans **Boutique en ligne → Thèmes → Personnaliser** :
 
 - **Couleurs, typographie, logo, barre d’annonce** : paramètres du thème.
 - **Hero défilant** : surtitre, wordmark, textes des deux temps éditoriaux, libellé du lien, hauteurs de défilement, nombre de frames, préfixe d’URL si les images sont hébergées ailleurs.
-- **Duo Gemini** et **Savoir-faire** : textes et photos. Sans photo choisie, le thème utilise les visuels livrés dans `assets/images/`.
+- **Sélecteur arcade** : textes des deux joueurs et produits Shopify associés. Le prix du thème est `{{ product.price | money }}`.
+- **Duo Gemini** et **Savoir-faire** : textes et photos. Sans photo choisie, le thème utilise les visuels livrés dans `assets/`.
 - **Produit** : associer le produit Shopify (variantes Gemini, Gemini One, Pack Duo). Le prix affiché est `{{ product.price | money }}` — celui configuré dans Shopify, pas une valeur en dur. Le bouton ajoute au panier via `/cart/add.js`.
 - Sur la fiche produit, la section utilise le produit de la page.
 

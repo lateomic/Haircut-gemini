@@ -15,6 +15,12 @@ function ok(message) {
   console.log('OK   ' + message);
 }
 
+for (const asset of ['arena-bg.webp', 'player1-gemini.webp', 'player2-gemini-one.webp']) {
+  const res = await fetch(base + '/assets/' + asset);
+  if (res.status !== 200) fail(asset + ' HTTP ' + res.status);
+  else ok(asset + ' HTTP 200');
+}
+
 const frameStatuses = [];
 for (let i = 1; i <= 121; i++) {
   const name = 'frame_' + String(i).padStart(3, '0') + '.webp';
@@ -33,7 +39,8 @@ async function settle(page, progress, minFrame, maxFrame) {
   await page.evaluate((p) => {
     const track = document.querySelector('[data-hero-track]');
     const scrollable = track.offsetHeight - window.innerHeight;
-    window.scrollTo(0, Math.max(0, scrollable * p));
+    const top = track.getBoundingClientRect().top + window.scrollY;
+    window.scrollTo(0, top + Math.max(0, scrollable * p));
   }, progress);
   const start = Date.now();
   let hero = null;
@@ -76,6 +83,110 @@ desktop.on('console', (msg) => {
 });
 await desktop.goto(base + '/', { waitUntil: 'domcontentloaded', timeout: 60000 });
 await desktop.evaluate(() => document.fonts.ready);
+await desktop.waitForFunction(() => {
+  const arena = document.querySelector('#arena');
+  const imgs = Array.from(document.querySelectorAll('#arena .fighter img, #arena .arena__bg'));
+  return arena && arena.getAttribute('data-phase') === 'live'
+    && imgs.length === 3
+    && imgs.every((img) => img.complete && img.naturalWidth > 0);
+}, { timeout: 15000 });
+
+const desktopAlign = await desktop.evaluate(() => {
+  const stage = document.querySelector('[data-arcade-stage]').getBoundingClientRect();
+  const anchors = window.__HAIRCUT_ARCADE.anchors;
+  function foot(sel) {
+    const el = document.querySelector(sel);
+    const r = el.getBoundingClientRect();
+    const fx = Number(el.getAttribute('data-foot-x'));
+    const fy = Number(el.getAttribute('data-foot-y'));
+    return {
+      x: r.left - stage.left + r.width * fx,
+      y: r.top - stage.top + r.height * fy,
+      left: r.left - stage.left,
+      right: r.right - stage.left,
+      top: r.top,
+      bottom: r.bottom,
+      h: r.height,
+      w: r.width
+    };
+  }
+  const names = Array.from(document.querySelectorAll('.hud__name, .arena__title, .hud__player, .hud__role, .arena__pick .arcade-btn'));
+  return {
+    anchors,
+    p1: foot('[data-fighter="p1"]'),
+    p2: foot('[data-fighter="p2"]'),
+    vw: stage.width,
+    vh: stage.height,
+    clipped: names.filter((n) => n.scrollWidth > n.clientWidth + 2).map((n) => n.textContent.trim())
+  };
+});
+function near(a, b) { return Math.abs(a - b) <= 6; }
+if (!near(desktopAlign.p1.x, desktopAlign.anchors.p1.x) || !near(desktopAlign.p1.y, desktopAlign.anchors.p1.y)) {
+  fail('desktop P1 foot off pedestal ' + JSON.stringify(desktopAlign.p1) + ' anchor ' + JSON.stringify(desktopAlign.anchors.p1));
+} else ok('desktop P1 grounded');
+if (!near(desktopAlign.p2.x, desktopAlign.anchors.p2.x) || !near(desktopAlign.p2.y, desktopAlign.anchors.p2.y)) {
+  fail('desktop P2 foot off pedestal ' + JSON.stringify(desktopAlign.p2));
+} else ok('desktop P2 grounded');
+if (desktopAlign.p1.left < -8 || desktopAlign.p2.right > desktopAlign.vw + 8 || desktopAlign.p1.h < 180 || desktopAlign.p2.h < 180) {
+  fail('desktop fighters clipped or small ' + JSON.stringify({ p1: desktopAlign.p1, p2: desktopAlign.p2 }));
+} else ok('desktop both fighters visible');
+if (desktopAlign.clipped.length) fail('desktop HUD clipped ' + desktopAlign.clipped.join(' | '));
+else ok('desktop HUD text fits');
+await shot(desktop, 'arcade_desktop_select.png');
+
+await desktop.click('[data-lock="p1"]:not([data-fighter])');
+await desktop.waitForSelector('[data-loadout="p1"]:not([hidden])');
+const p1Lock = await desktop.evaluate(() => ({
+  locked: document.querySelector('#arena').getAttribute('data-locked'),
+  copy: document.querySelector('[data-loadout="p1"] .loadout__copy').textContent,
+  price: document.querySelector('[data-loadout="p1"] .loadout__price').textContent
+}));
+if (p1Lock.locked !== 'p1' || !/CLASSIC/.test(p1Lock.copy) || !/Tarif configuré sur Shopify/.test(p1Lock.price)) {
+  fail('desktop P1 lock ' + JSON.stringify(p1Lock));
+} else ok('desktop P1 locked');
+const p1Cover = await desktop.evaluate(() => {
+  const f = document.querySelector('[data-fighter="p1"]').getBoundingClientRect();
+  const l = document.querySelector('[data-loadout="p1"]').getBoundingClientRect();
+  const overlap = Math.max(0, Math.min(f.bottom, l.bottom) - Math.max(f.top, l.top));
+  return overlap / f.height;
+});
+if (p1Cover > 0.12) fail('desktop loadout covers P1 ' + p1Cover);
+else ok('desktop loadout clears P1');
+await shot(desktop, 'arcade_desktop_p1_locked.png');
+
+await desktop.click('[data-fighter="p2"]');
+await desktop.waitForSelector('[data-loadout="p2"]:not([hidden])');
+const p2Lock = await desktop.evaluate(() => ({
+  locked: document.querySelector('#arena').getAttribute('data-locked'),
+  alt: document.querySelector('[data-fighter="p2"] img').alt,
+  src: document.querySelector('[data-fighter="p2"] img').getAttribute('src'),
+  copy: document.querySelector('[data-loadout="p2"] .loadout__copy').textContent
+}));
+if (p2Lock.locked !== 'p2' || !/player2-gemini-one/.test(p2Lock.src) || !/sans levier/.test(p2Lock.alt + p2Lock.copy)) {
+  fail('desktop P2 lock ' + JSON.stringify(p2Lock));
+} else ok('desktop P2 locked without side lever');
+await shot(desktop, 'arcade_desktop_p2_locked.png');
+
+await desktop.click('[data-loadout="p2"] [data-arcade-add]');
+await desktop.waitForSelector('.drawer.is-open');
+const arcadeCart = await desktop.locator('.line h3').innerText();
+const arcadeCount = await desktop.locator('[data-cart-count]').first().innerText();
+if (!/Gemini One/.test(arcadeCart) || arcadeCount.trim() !== '1') fail('arcade cart ' + arcadeCart + ' count ' + arcadeCount);
+else ok('arcade cart Gemini One');
+await desktop.click('.drawer [data-line-qty="1"]');
+await desktop.waitForTimeout(150);
+const arcadeQty = await desktop.locator('.line .stepper span').innerText();
+if (arcadeQty.trim() !== '2') fail('arcade cart qty ' + arcadeQty);
+else ok('arcade cart quantity 2');
+await desktop.click('[data-line-remove]');
+await desktop.waitForTimeout(200);
+await desktop.click('.drawer__close');
+
+await desktop.keyboard.press('ArrowLeft');
+const hotLeft = await desktop.evaluate(() => document.querySelector('#arena').getAttribute('data-hot'));
+if (hotLeft !== 'p1') fail('arrow left hot ' + hotLeft);
+else ok('keyboard left selects P1');
+
 await audit(desktop, 'desktop');
 
 let hero = await settle(desktop, 0, 1, 2);
@@ -156,6 +267,60 @@ mobile.on('console', (msg) => {
   if (msg.type() === 'error') mobileErrors.push(msg.text());
 });
 await mobile.goto(base + '/', { waitUntil: 'domcontentloaded', timeout: 60000 });
+await mobile.waitForFunction(() => {
+  const arena = document.querySelector('#arena');
+  const imgs = Array.from(document.querySelectorAll('#arena .fighter img, #arena .arena__bg'));
+  return arena && arena.getAttribute('data-phase') === 'live'
+    && imgs.every((img) => img.complete && img.naturalWidth > 0);
+}, { timeout: 15000 });
+const mobileAlign = await mobile.evaluate(() => {
+  const stage = document.querySelector('[data-arcade-stage]').getBoundingClientRect();
+  const anchors = window.__HAIRCUT_ARCADE.anchors;
+  function box(sel) {
+    const el = document.querySelector(sel);
+    const r = el.getBoundingClientRect();
+    const fx = Number(el.getAttribute('data-foot-x'));
+    const fy = Number(el.getAttribute('data-foot-y'));
+    return {
+      x: r.left - stage.left + r.width * fx,
+      y: r.top - stage.top + r.height * fy,
+      left: r.left,
+      right: r.right,
+      top: r.top,
+      h: r.height,
+      w: r.width
+    };
+  }
+  const names = Array.from(document.querySelectorAll('.hud__name, .arena__title, .hud__role, .arena__pick .arcade-btn, .arena__tabs button'));
+  return {
+    anchors,
+    p1: box('[data-fighter="p1"]'),
+    p2: box('[data-fighter="p2"]'),
+    vw: window.innerWidth,
+    vh: window.innerHeight,
+    clipped: names.filter((n) => n.scrollWidth > n.clientWidth + 2).map((n) => n.textContent.trim())
+  };
+});
+if (Math.abs(mobileAlign.p1.x - mobileAlign.anchors.p1.x) > 8 || Math.abs(mobileAlign.p2.x - mobileAlign.anchors.p2.x) > 8) {
+  fail('mobile feet off pedestals ' + JSON.stringify(mobileAlign));
+} else ok('mobile fighters grounded');
+if (mobileAlign.p1.left < -4 || mobileAlign.p2.right > mobileAlign.vw + 4 || mobileAlign.p1.h < 120 || mobileAlign.p2.h < 120) {
+  fail('mobile fighters clipped ' + JSON.stringify(mobileAlign));
+} else ok('mobile both fighters visible');
+if (mobileAlign.clipped.length) fail('mobile HUD clipped ' + mobileAlign.clipped.join(' | '));
+else ok('mobile HUD text fits');
+await shot(mobile, 'arcade_mobile_select.png');
+await mobile.tap('[data-arcade-tab="p1"]');
+await mobile.tap('[data-lock="p1"]:not([data-fighter])');
+await mobile.waitForSelector('[data-loadout="p1"]:not([hidden])');
+await mobile.tap('[data-loadout="p1"] [data-arcade-add]');
+await mobile.waitForSelector('.drawer.is-open');
+const mobileCart = await mobile.locator('.line h3').innerText();
+if (!/Gemini/.test(mobileCart)) fail('mobile arcade cart ' + mobileCart);
+else ok('mobile arcade cart ' + mobileCart);
+await mobile.tap('[data-line-remove]');
+await mobile.waitForTimeout(200);
+await mobile.tap('.drawer__close');
 await audit(mobile, 'mobile');
 await mobile.click('[data-menu-open]');
 const menuOpen = await mobile.locator('[data-menu]:not([hidden])').count();
@@ -176,7 +341,7 @@ await mobile.evaluate(() => {
   one.checked = true;
   one.dispatchEvent(new Event('change', { bubbles: true }));
   const track = document.querySelector('[data-hero-track]');
-  window.scrollTo(0, track.offsetHeight + 40);
+  window.scrollTo(0, track.offsetTop + track.offsetHeight + 40);
 });
 await mobile.waitForTimeout(400);
 await mobile.click('[data-sticky-add]');

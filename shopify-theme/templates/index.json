@@ -1,5 +1,9 @@
 {
   "sections": {
+    "arcade": {
+      "type": "arcade-selector",
+      "settings": {}
+    },
     "hero": {
       "type": "scroll-hero-3d",
       "settings": {}
@@ -112,5 +116,5 @@
       }
     }
   },
-  "order": ["hero", "duo", "craft", "product"]
+  "order": ["arcade", "hero", "duo", "craft", "product"]
 }

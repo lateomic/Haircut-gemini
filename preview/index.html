@@ -13,10 +13,14 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;1,400&family=Space+Grotesk:wght@500;600;700&family=Syne:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;1,400&family=Orbitron:wght@500;700;800&family=Share+Tech+Mono&family=Space+Grotesk:wght@500;600;700&family=Syne:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="preload" as="image" href="/assets/arena-bg.webp">
+  <link rel="preload" as="image" href="/assets/player1-gemini.webp">
+  <link rel="preload" as="image" href="/assets/player2-gemini-one.webp">
   <link rel="preload" as="image" href="/assets/hero-poster.png">
   <link rel="preload" as="image" href="/assets/frame_001.webp">
   <link rel="stylesheet" href="/assets/theme.css">
+  <link rel="stylesheet" href="/assets/arcade.css">
   <style>html,body{background:#000;margin:0}</style>
 </head>
 <body class="template-index" data-preview="true">
@@ -27,6 +31,8 @@
       <img src="/assets/logo-haircut.jpg" alt="HairCut" data-fallback-text="HAIRCUT">
     </a>
     <nav class="desk-nav" aria-label="Menu">
+      <a href="#arena">Arène</a>
+      <a href="#hero">Inspection</a>
       <a href="#duo">La gamme</a>
       <a href="#savoir-faire">Savoir-faire</a>
       <a href="#produit">Boutique</a>
@@ -49,6 +55,8 @@
 
   <div class="nav-overlay" data-menu hidden>
     <button type="button" class="nav-overlay__close" data-menu-close>Fermer le menu</button>
+    <a href="#arena">Arène</a>
+    <a href="#hero">Inspection</a>
     <a href="#duo">La gamme</a>
     <a href="#savoir-faire">Savoir-faire</a>
     <a href="#produit">Boutique</a>
@@ -56,8 +64,97 @@
 
   <main id="MainContent">
     <section
+      id="arena"
+      class="arena"
+      data-arcade
+      data-phase="boot"
+      data-p1-key="gemini"
+      data-p1-title="Gemini"
+      data-p1-role="LA COUPE"
+      data-p1-price="Tarif configuré sur Shopify"
+      data-p1-image="/assets/player1-gemini.webp"
+      data-p1-variant=""
+      data-p2-key="gemini-one"
+      data-p2-title="Gemini One"
+      data-p2-role="LA FINITION"
+      data-p2-price="Tarif configuré sur Shopify"
+      data-p2-image="/assets/player2-gemini-one.webp"
+      data-p2-variant=""
+      aria-label="Sélecteur arcade — Player 1 Gemini contre Player 2 Gemini One"
+    >
+      <div class="arena__stage" data-arcade-stage data-anchor-p1="0.322,0.742" data-anchor-p2="0.678,0.742">
+        <img class="arena__bg" src="/assets/arena-bg.webp" alt="" width="1920" height="1080">
+        <canvas class="arena__fx" data-arcade-canvas aria-hidden="true"></canvas>
+        <div class="pedestal-glow pedestal-glow--p1" data-glow="p1"></div>
+        <div class="pedestal-glow pedestal-glow--p2" data-glow="p2"></div>
+        <button type="button" class="fighter fighter--p1" data-fighter="p1" data-lock="p1" data-foot-x="0.583" data-foot-y="0.992">
+          <img src="/assets/player1-gemini.webp" alt="HAIRCUT GEMINI, levier latéral CLASSIC, fenêtre gravée HAIRCUT, bobine cuivre" width="480" height="1200">
+        </button>
+        <button type="button" class="fighter fighter--p2" data-fighter="p2" data-lock="p2" data-foot-x="0.498" data-foot-y="0.992">
+          <img src="/assets/player2-gemini-one.webp" alt="HAIRCUT GEMINI ONE, sans levier latéral, lame en T exposée, fenêtre gravée HAIRCUT, bobine cuivre" width="337" height="1120">
+        </button>
+      </div>
+      <div class="arena__top">
+        <button type="button" class="arcade-chip" data-replay>REJOUER L'INTRO</button>
+        <p class="arena__title">CHOISISSEZ VOTRE ARME</p>
+        <button type="button" class="arcade-chip" data-sound aria-pressed="true">SON ON</button>
+      </div>
+      <div class="arena__tabs" role="tablist" aria-label="Joueurs">
+        <button type="button" role="tab" data-arcade-tab="p1" aria-selected="false">P1 · GEMINI</button>
+        <button type="button" role="tab" data-arcade-tab="p2" aria-selected="false">P2 · GEMINI ONE</button>
+      </div>
+      <div class="hud hud--p1" data-hud="p1">
+        <p class="hud__player">PLAYER 1</p>
+        <p class="hud__name">GEMINI</p>
+        <div class="hud__bar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <p class="hud__role">LA COUPE</p>
+      </div>
+      <div class="hud hud--p2" data-hud="p2">
+        <p class="hud__player">PLAYER 2</p>
+        <p class="hud__name">GEMINI ONE</p>
+        <div class="hud__bar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <p class="hud__role">LA FINITION</p>
+      </div>
+      <div class="arena__pick">
+        <button type="button" class="arcade-btn arcade-btn--cyan" data-lock="p1">SÉLECTIONNER PLAYER 1</button>
+        <button type="button" class="arcade-btn arcade-btn--pink" data-lock="p2">SÉLECTIONNER PLAYER 2</button>
+      </div>
+      <div class="loadout loadout--p1" data-loadout="p1" hidden>
+        <p class="loadout__stamp">LOCKED IN</p>
+        <div class="loadout__main">
+          <p class="loadout__kicker">PLAYER 1 · LA COUPE</p>
+          <h3>GEMINI</h3>
+          <p class="loadout__copy">Corps noir mat, levier latéral CLASSIC, fenêtre transparente gravée HAIRCUT, bobine cuivre, socle de charge.</p>
+        </div>
+        <p class="loadout__price">Tarif configuré sur Shopify</p>
+        <div class="loadout__actions">
+          <button type="button" class="arcade-btn arcade-btn--cyan" data-arcade-add="p1">AJOUTER AU PANIER</button>
+          <button type="button" class="arcade-btn arcade-btn--ghost" data-arcade-pack>VOIR LE PACK DUO (P1 + P2)</button>
+          <a class="arcade-btn arcade-btn--ghost" href="#hero" data-arcade-inspect>INSPECTER LE MOTEUR 3D ↓</a>
+        </div>
+        <p class="loadout__status" data-status role="status"></p>
+      </div>
+      <div class="loadout loadout--p2" data-loadout="p2" hidden>
+        <p class="loadout__stamp">LOCKED IN</p>
+        <div class="loadout__main">
+          <p class="loadout__kicker">PLAYER 2 · LA FINITION</p>
+          <h3>GEMINI ONE</h3>
+          <p class="loadout__copy">Silhouette fine sans levier latéral, lame en T exposée, fenêtre transparente gravée HAIRCUT, bobine cuivre.</p>
+        </div>
+        <p class="loadout__price">Tarif configuré sur Shopify</p>
+        <div class="loadout__actions">
+          <button type="button" class="arcade-btn arcade-btn--pink" data-arcade-add="p2">AJOUTER AU PANIER</button>
+          <button type="button" class="arcade-btn arcade-btn--ghost" data-arcade-pack>VOIR LE PACK DUO (P1 + P2)</button>
+          <a class="arcade-btn arcade-btn--ghost" href="#hero" data-arcade-inspect>INSPECTER LE MOTEUR 3D ↓</a>
+        </div>
+        <p class="loadout__status" data-status role="status"></p>
+      </div>
+    </section>
+
+    <section
       class="hero-track"
       id="hero"
+      aria-label="Inspection 3D — Cœur à nu"
       data-scroll-hero
       data-hero-track
       data-frame-count="121"
@@ -67,15 +164,15 @@
       <div class="hero-sticky" data-hero-sticky>
         <div class="hero-back">
           <div class="beat beat-word" data-beat="intro">
-            <h1 class="wordmark">GEMINI</h1>
+            <h1 class="wordmark">CŒUR À NU</h1>
           </div>
         </div>
         <img class="hero-poster" data-hero-poster src="/assets/hero-poster.png" alt="" fetchpriority="high">
         <canvas data-hero-canvas aria-hidden="true"></canvas>
         <div class="hero-front">
           <div class="hero-kicker" data-beat="intro">
-            <p class="kicker">HAIRCUT PROFESSIONNAL</p>
-            <p class="wordmark wordmark--mobile" aria-hidden="true">GEMINI</p>
+            <p class="kicker">INSPECTION 3D</p>
+            <p class="wordmark wordmark--mobile" aria-hidden="true">CŒUR À NU</p>
             <a class="hero-cta" href="#duo">Découvrir</a>
           </div>
           <div class="beat beat-design" data-beat="design">
@@ -245,6 +342,8 @@
         <img src="/assets/logo-haircut.jpg" alt="HairCut">
       </a>
       <nav aria-label="Pied de page">
+        <a href="#arena">Arène</a>
+        <a href="#hero">Inspection</a>
         <a href="#duo">La gamme</a>
         <a href="#savoir-faire">Savoir-faire</a>
         <a href="#produit">Boutique</a>
@@ -281,6 +380,7 @@
 
   <script src="/assets/cart.js" defer></script>
   <script src="/assets/theme.js" defer></script>
+  <script src="/assets/arcade-selector.js" defer></script>
   <script src="/assets/scroll-hero-3d.js" defer></script>
 </body>
 </html>
