@@ -128,20 +128,24 @@ const placed = await desktop.evaluate(() => {
     };
   }
   return {
-    p1: box('[data-fighter="p1"]', { x: 432, y: 176, h: 640 }),
-    p2: box('[data-fighter="p2"]', { x: 1254, y: 238, h: 580 })
+    p1: box('[data-fighter="p1"]', { x: 430, y: 174, h: 646 }),
+    p2: box('[data-fighter="p2"]', { x: 1252, y: 237, h: 584 })
   };
 });
 function closeTo(name, got) {
   const e = got.expect;
-  if (Math.abs(got.x - e.x) > 8 || Math.abs(got.y - e.y) > 8 || Math.abs(got.h - e.h) > 8) {
-    fail(name + ' off spawn-end ' + JSON.stringify(got));
-  } else ok(name + ' matches spawn-end');
+  const dx = Math.abs(got.x - e.x);
+  const dy = Math.abs(got.y - e.y);
+  const dh = Math.abs(got.h - e.h);
+  const worst = Math.max(dx, dy, dh);
+  if (worst > 2) fail(name + ' off spawn-end Δ' + worst.toFixed(2) + ' ' + JSON.stringify(got));
+  else ok(name + ' handoff Δ ' + worst.toFixed(2) + 'px (x ' + dx.toFixed(2) + ', y ' + dy.toFixed(2) + ', h ' + dh.toFixed(2) + ')');
 }
 closeTo('desktop P1', placed.p1);
 closeTo('desktop P2', placed.p2);
 await shot(desktop, 'intro_handoff_select.png');
 await shot(desktop, 'arcade_desktop_select.png');
+await shot(desktop, 'polish_desktop_arena.png');
 await desktop.click('[data-replay]');
 await desktop.waitForFunction(() => {
   const video = document.querySelector('.arena-intro-video');
@@ -215,6 +219,7 @@ const p1Cover = await desktop.evaluate(() => {
 if (p1Cover > 0.12) fail('desktop loadout covers P1 ' + p1Cover);
 else ok('desktop loadout clears P1');
 await shot(desktop, 'arcade_desktop_p1_locked.png');
+await shot(desktop, 'polish_desktop_p1_locked.png');
 
 await desktop.click('[data-fighter="p2"]');
 await desktop.waitForSelector('[data-loadout="p2"]:not([hidden])');
@@ -302,6 +307,23 @@ await desktop.evaluate(() => {
 await desktop.evaluate(() => document.querySelector('.duo-grid').scrollIntoView({ block: 'end' }));
 await desktop.waitForTimeout(250);
 await shot(desktop, 'desktop_duo_product.png');
+await desktop.setViewportSize({ width: 1440, height: 1100 });
+const sectionSpan = await desktop.evaluate(() => {
+  const duo = document.getElementById('duo');
+  const prod = document.getElementById('produit');
+  return {
+    top: duo.offsetTop,
+    height: prod.offsetTop + prod.offsetHeight - duo.offsetTop
+  };
+});
+await desktop.setViewportSize({ width: 1440, height: Math.min(Math.max(sectionSpan.height + 8, 1100), 3200) });
+await desktop.evaluate(() => {
+  const y = document.getElementById('duo').offsetTop;
+  window.scrollTo(0, y);
+});
+await desktop.waitForTimeout(400);
+await shot(desktop, 'polish_desktop_sections.png');
+await desktop.setViewportSize({ width: 1440, height: 900 });
 
 await desktop.evaluate(() => document.getElementById('produit').scrollIntoView({ block: 'center' }));
 await desktop.click('[data-add]');
@@ -312,6 +334,7 @@ const qty = await desktop.locator('.line .stepper span').innerText();
 if (qty.trim() !== '2') fail('cart qty ' + qty);
 else ok('cart quantity 2');
 await shot(desktop, 'desktop_cart_drawer.png');
+await shot(desktop, 'polish_desktop_cart.png');
 await desktop.click('[data-line-remove]');
 await desktop.waitForTimeout(200);
 const empty = await desktop.locator('.drawer__empty').count();
@@ -380,12 +403,33 @@ const mobileAlign = await mobile.evaluate(() => {
 if (Math.abs(mobileAlign.p1.x - mobileAlign.anchors.p1.x) > 8 || Math.abs(mobileAlign.p2.x - mobileAlign.anchors.p2.x) > 8) {
   fail('mobile feet off pedestals ' + JSON.stringify(mobileAlign));
 } else ok('mobile fighters grounded');
-if (mobileAlign.p1.left < -4 || mobileAlign.p2.right > mobileAlign.vw + 4 || mobileAlign.p1.h < 120 || mobileAlign.p2.h < 120) {
-  fail('mobile fighters clipped ' + JSON.stringify(mobileAlign));
-} else ok('mobile both fighters visible');
+if (mobileAlign.p1.left < 16 || mobileAlign.p2.right > mobileAlign.vw - 8 || mobileAlign.p1.h < 120 || mobileAlign.p2.h < 120) {
+  fail('mobile fighters clipped or lever tight ' + JSON.stringify(mobileAlign));
+} else ok('mobile both fighters framed, P1 left ' + Math.round(mobileAlign.p1.left) + 'px');
+const mobilePlate = await mobile.evaluate(() => {
+  const bg = document.querySelector('.arena__bg').getBoundingClientRect();
+  function box(sel) {
+    const el = document.querySelector(sel);
+    const r = el.getBoundingClientRect();
+    return {
+      x: (r.left - bg.left) / bg.width * 1920,
+      y: (r.top - bg.top) / bg.height * 1080,
+      h: r.height / bg.height * 1080,
+      expect: {
+        x: Number(el.getAttribute('data-plate-x')),
+        y: Number(el.getAttribute('data-plate-y')),
+        h: Number(el.getAttribute('data-plate-h'))
+      }
+    };
+  }
+  return { p1: box('[data-fighter="p1"]'), p2: box('[data-fighter="p2"]') };
+});
+closeTo('mobile P1', mobilePlate.p1);
+closeTo('mobile P2', mobilePlate.p2);
 if (mobileAlign.clipped.length) fail('mobile HUD clipped ' + mobileAlign.clipped.join(' | '));
 else ok('mobile HUD text fits');
 await shot(mobile, 'arcade_mobile_select.png');
+await shot(mobile, 'polish_mobile_arena.png');
 await mobile.tap('[data-arcade-tab="p1"]');
 await mobile.tap('[data-lock="p1"]:not([data-fighter])');
 await mobile.waitForSelector('[data-loadout="p1"]:not([hidden])');

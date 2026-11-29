@@ -37,61 +37,54 @@
   data-p2-variant="{{ p2_variant }}"
   aria-label="{{ section.settings.aria_label | escape }}"
 >
-  <div
-    class="arena__stage"
-    data-arcade-stage
-    data-anchor-p1="0.322,0.742"
-    data-anchor-p2="0.678,0.742"
-  >
-    <img class="arena__bg" src="{{ arena_bg }}" alt="" width="1920" height="1080">
-    <video
-      class="arena-intro-video"
-      playsinline
-      autoplay
-      muted
-      preload="auto"
-      poster="{{ 'spawn-poster.webp' | asset_url }}"
-    >
-      <source src="{{ 'spawn-intro.mp4' | asset_url }}" type="video/mp4">
-    </video>
+  <div class="arena__stage" data-arcade-stage>
+    <div class="arena__plate" data-arcade-plate>
+      <img class="arena__bg" src="{{ arena_bg }}" alt="" width="1920" height="1080">
+      <video
+        class="arena-intro-video"
+        playsinline
+        autoplay
+        muted
+        preload="auto"
+        poster="{{ 'spawn-poster.webp' | asset_url }}"
+      >
+        <source src="{{ 'spawn-intro.mp4' | asset_url }}" type="video/mp4">
+      </video>
+      <div class="pedestal-glow pedestal-glow--p1" data-glow="p1"></div>
+      <div class="pedestal-glow pedestal-glow--p2" data-glow="p2"></div>
+      <button
+        type="button"
+        class="fighter fighter--p1"
+        data-fighter="p1"
+        data-lock="p1"
+        data-foot-x="0.583"
+        data-foot-y="0.992"
+        data-plate-x="430"
+        data-plate-y="174"
+        data-plate-h="646"
+      >
+        <img src="{{ p1_image }}" alt="{{ section.settings.p1_alt | escape }}" width="480" height="1200">
+      </button>
+      <button
+        type="button"
+        class="fighter fighter--p2"
+        data-fighter="p2"
+        data-lock="p2"
+        data-foot-x="0.498"
+        data-foot-y="0.992"
+        data-plate-x="1252"
+        data-plate-y="237"
+        data-plate-h="584"
+      >
+        <img src="{{ p2_image }}" alt="{{ section.settings.p2_alt | escape }}" width="337" height="1120">
+      </button>
+    </div>
     <canvas class="arena__fx" data-arcade-canvas aria-hidden="true"></canvas>
-    <div class="pedestal-glow pedestal-glow--p1" data-glow="p1"></div>
-    <div class="pedestal-glow pedestal-glow--p2" data-glow="p2"></div>
-    <button
-      type="button"
-      class="fighter fighter--p1"
-      data-fighter="p1"
-      data-lock="p1"
-      data-foot-x="0.583"
-      data-foot-y="0.992"
-    >
-      <img
-        src="{{ p1_image }}"
-        alt="{{ section.settings.p1_alt | escape }}"
-        width="480"
-        height="1200"
-      >
-    </button>
-    <button
-      type="button"
-      class="fighter fighter--p2"
-      data-fighter="p2"
-      data-lock="p2"
-      data-foot-x="0.498"
-      data-foot-y="0.992"
-    >
-      <img
-        src="{{ p2_image }}"
-        alt="{{ section.settings.p2_alt | escape }}"
-        width="337"
-        height="1120"
-      >
-    </button>
   </div>
 
-  <div class="arena__top">
+  <p class="arena__title">{{ section.settings.title | escape }}</p>
+  <div class="arena__tools">
     <button type="button" class="arcade-chip" data-replay data-label-skip="{{ section.settings.skip_label | escape }}" data-label-replay="{{ section.settings.replay_label | escape }}">{{ section.settings.skip_label | escape }}</button>
-    <p class="arena__title">{{ section.settings.title | escape }}</p>
     <button type="button" class="arcade-chip" data-sound aria-pressed="true">SON ON</button>
   </div>
 
@@ -129,7 +122,7 @@
     <div class="loadout__actions">
       <button type="button" class="arcade-btn arcade-btn--cyan" data-arcade-add="p1">{{ section.settings.add_label | escape }}</button>
       <button type="button" class="arcade-btn arcade-btn--ghost" data-arcade-pack>{{ section.settings.pack_label | escape }}</button>
-      <a class="arcade-btn arcade-btn--ghost" href="#hero" data-arcade-inspect>{{ section.settings.inspect_label | escape }}</a>
+      <a class="arcade-btn arcade-btn--ghost" href="#inspection" data-arcade-inspect>{{ section.settings.inspect_label | escape }}</a>
     </div>
     <p class="loadout__status" data-status role="status"></p>
   </div>
@@ -145,7 +138,7 @@
     <div class="loadout__actions">
       <button type="button" class="arcade-btn arcade-btn--pink" data-arcade-add="p2">{{ section.settings.add_label | escape }}</button>
       <button type="button" class="arcade-btn arcade-btn--ghost" data-arcade-pack>{{ section.settings.pack_label | escape }}</button>
-      <a class="arcade-btn arcade-btn--ghost" href="#hero" data-arcade-inspect>{{ section.settings.inspect_label | escape }}</a>
+      <a class="arcade-btn arcade-btn--ghost" href="#inspection" data-arcade-inspect>{{ section.settings.inspect_label | escape }}</a>
     </div>
     <p class="loadout__status" data-status role="status"></p>
   </div>

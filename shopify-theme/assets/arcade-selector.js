@@ -6,9 +6,10 @@
   if (!root) return;
 
   var stage = root.querySelector('[data-arcade-stage]');
+  var plate = root.querySelector('[data-arcade-plate]');
   var bg = root.querySelector('.arena__bg');
   var canvas = root.querySelector('[data-arcade-canvas]');
-  if (!stage || !bg || !canvas) return;
+  if (!stage || !plate || !bg || !canvas) return;
 
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var narrowQuery = window.matchMedia('(max-width: 820px)');
@@ -157,89 +158,43 @@
     if (!vw || !vh) return;
     var narrow = narrowQuery.matches;
     var scale;
-    var imgLeft;
-    var imgTop;
-    var dw;
-    var dh;
-
+    var tx;
+    var ty;
     if (!narrow) {
-      /* Same framing as object-fit: cover; object-position: center center. */
       scale = Math.max(vw / SRC_W, vh / SRC_H);
-      dw = SRC_W * scale;
-      dh = SRC_H * scale;
-      imgLeft = (vw - dw) / 2;
-      imgTop = (vh - dh) / 2;
+      tx = (vw - SRC_W * scale) / 2;
+      ty = (vh - SRC_H * scale) / 2;
     } else {
-      var viewFrom = 0.12;
-      var viewTo = 0.95;
-      scale = vw / ((viewTo - viewFrom) * SRC_W);
-      dw = SRC_W * scale;
-      dh = SRC_H * scale;
-      imgLeft = -viewFrom * dw;
-      var stageTop = rect.top;
-      var pick = root.querySelector('.arena__pick');
-      var obstacleTop = vh - 12;
-      var phaseNow = root.getAttribute('data-phase');
-      if (phaseNow === 'live' && locked) {
-        var openPanel = root.querySelector('[data-loadout="' + locked + '"]');
-        if (openPanel && !openPanel.hasAttribute('hidden')) {
-          obstacleTop = Math.min(obstacleTop, openPanel.getBoundingClientRect().top - stageTop);
-        }
-      } else if (pick && pick.offsetParent !== null) {
-        obstacleTop = Math.min(obstacleTop, pick.getBoundingClientRect().top - stageTop);
-      }
-      var imageBottom = obstacleTop - 4;
-      imgTop = imageBottom - dh;
-      var footSrc = (CLIP.p1.y + CLIP.p1.h * 0.992) / SRC_H * dh;
-      var footNow = imgTop + footSrc;
-      var maxFoot = obstacleTop - 36;
-      if (footNow > maxFoot) imgTop -= footNow - maxFoot;
+      var margin = 22;
+      var leftSrc = 430;
+      var rightSrc = 1252 + 176;
+      scale = (vw - margin * 2) / (rightSrc - leftSrc);
+      tx = margin - leftSrc * scale;
+      var footSrc = 174 + 646 * 0.992;
+      var maxFoot = vh - 118;
+      ty = maxFoot - footSrc * scale;
     }
-
     root.classList.toggle('is-narrow', narrow);
-
-    bg.style.width = dw + 'px';
-    bg.style.height = dh + 'px';
-    bg.style.left = imgLeft + 'px';
-    bg.style.top = imgTop + 'px';
-    if (video) {
-      video.style.width = dw + 'px';
-      video.style.height = dh + 'px';
-      video.style.left = imgLeft + 'px';
-      video.style.top = imgTop + 'px';
-    }
-
+    plate.style.transform = 'translate(' + tx.toFixed(2) + 'px,' + ty.toFixed(2) + 'px) scale(' + scale.toFixed(5) + ')';
+    var stageRect = stage.getBoundingClientRect();
     fighterEls().forEach(function (fighter) {
       var id = fighter.getAttribute('data-fighter');
-      var clip = CLIP[id];
-      if (!clip) return;
       var footX = parseFloat(fighter.getAttribute('data-foot-x')) || 0.5;
       var footY = parseFloat(fighter.getAttribute('data-foot-y')) || 0.992;
-      var img = fighter.querySelector('img');
-      var naturalW = img && img.naturalWidth ? img.naturalWidth : (id === 'p2' ? 337 : 480);
-      var naturalH = img && img.naturalHeight ? img.naturalHeight : (id === 'p2' ? 1120 : 1200);
-      var h = clip.h / SRC_H * dh;
-      var w = h * (naturalW / naturalH);
-      var left = imgLeft + clip.x / SRC_W * dw;
-      var top = imgTop + clip.y / SRC_H * dh;
-      fighter.style.width = w + 'px';
-      fighter.style.height = h + 'px';
-      fighter.style.left = left + 'px';
-      fighter.style.top = top + 'px';
-      anchors[id] = { x: left + w * footX, y: top + h * footY };
+      var r = fighter.getBoundingClientRect();
+      anchors[id] = {
+        x: r.left - stageRect.left + r.width * footX,
+        y: r.top - stageRect.top + r.height * footY
+      };
+      var hud = root.querySelector('[data-hud="' + id + '"]');
+      if (!hud) return;
+      var cx = r.left - stageRect.left + r.width / 2;
+      var headerH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header')) || 72;
+      var top = r.top - stageRect.top - hud.offsetHeight - 8;
+      if (top < headerH + 8) top = headerH + 8;
+      hud.style.left = cx.toFixed(2) + 'px';
+      hud.style.top = top.toFixed(2) + 'px';
     });
-
-    ['p1', 'p2'].forEach(function (id) {
-      var glow = root.querySelector('[data-glow="' + id + '"]');
-      if (!glow) return;
-      var fighter = root.querySelector('[data-fighter="' + id + '"]');
-      var w = fighter ? fighter.getBoundingClientRect().width : 140;
-      glow.style.width = Math.max(120, w * 1.15) + 'px';
-      glow.style.height = Math.max(36, w * 0.28) + 'px';
-      glow.style.left = anchors[id].x + 'px';
-      glow.style.top = anchors[id].y + 'px';
-    });
-
     resizeCanvas();
   }
 
@@ -581,7 +536,7 @@
 
   root.querySelectorAll('[data-arcade-inspect]').forEach(function (link) {
     link.addEventListener('click', function (event) {
-      var target = document.getElementById('hero');
+      var target = document.getElementById('inspection');
       if (!target) return;
       event.preventDefault();
       target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });

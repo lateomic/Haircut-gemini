@@ -33,7 +33,7 @@
     </a>
     <nav class="desk-nav" aria-label="Menu">
       <a href="#arena">Arène</a>
-      <a href="#hero">Inspection</a>
+      <a href="#inspection">Inspection</a>
       <a href="#duo">La gamme</a>
       <a href="#savoir-faire">Savoir-faire</a>
       <a href="#produit">Boutique</a>
@@ -57,7 +57,7 @@
   <div class="nav-overlay" data-menu hidden>
     <button type="button" class="nav-overlay__close" data-menu-close>Fermer le menu</button>
     <a href="#arena">Arène</a>
-    <a href="#hero">Inspection</a>
+        <a href="#inspection">Inspection</a>
     <a href="#duo">La gamme</a>
     <a href="#savoir-faire">Savoir-faire</a>
     <a href="#produit">Boutique</a>
@@ -83,24 +83,26 @@
       data-p2-variant=""
       aria-label="Sélecteur arcade — Player 1 Gemini contre Player 2 Gemini One"
     >
-      <div class="arena__stage" data-arcade-stage data-anchor-p1="0.322,0.742" data-anchor-p2="0.678,0.742">
-        <img class="arena__bg" src="/assets/arena-bg.webp" alt="" width="1920" height="1080">
-        <video class="arena-intro-video" playsinline autoplay muted preload="auto" poster="/assets/spawn-poster.webp">
-          <source src="/assets/spawn-intro.mp4" type="video/mp4">
-        </video>
+      <div class="arena__stage" data-arcade-stage>
+        <div class="arena__plate" data-arcade-plate>
+          <img class="arena__bg" src="/assets/arena-bg.webp" alt="" width="1920" height="1080">
+          <video class="arena-intro-video" playsinline autoplay muted preload="auto" poster="/assets/spawn-poster.webp">
+            <source src="/assets/spawn-intro.mp4" type="video/mp4">
+          </video>
+          <div class="pedestal-glow pedestal-glow--p1" data-glow="p1"></div>
+          <div class="pedestal-glow pedestal-glow--p2" data-glow="p2"></div>
+          <button type="button" class="fighter fighter--p1" data-fighter="p1" data-lock="p1" data-foot-x="0.583" data-foot-y="0.992" data-plate-x="430" data-plate-y="174" data-plate-h="646">
+            <img src="/assets/player1-gemini.webp" alt="HAIRCUT GEMINI, levier latéral CLASSIC, fenêtre gravée HAIRCUT, bobine cuivre" width="480" height="1200">
+          </button>
+          <button type="button" class="fighter fighter--p2" data-fighter="p2" data-lock="p2" data-foot-x="0.498" data-foot-y="0.992" data-plate-x="1252" data-plate-y="237" data-plate-h="584">
+            <img src="/assets/player2-gemini-one.webp" alt="HAIRCUT GEMINI ONE, sans levier latéral, lame en T exposée, fenêtre gravée HAIRCUT, bobine cuivre" width="337" height="1120">
+          </button>
+        </div>
         <canvas class="arena__fx" data-arcade-canvas aria-hidden="true"></canvas>
-        <div class="pedestal-glow pedestal-glow--p1" data-glow="p1"></div>
-        <div class="pedestal-glow pedestal-glow--p2" data-glow="p2"></div>
-        <button type="button" class="fighter fighter--p1" data-fighter="p1" data-lock="p1" data-foot-x="0.583" data-foot-y="0.992">
-          <img src="/assets/player1-gemini.webp" alt="HAIRCUT GEMINI, levier latéral CLASSIC, fenêtre gravée HAIRCUT, bobine cuivre" width="480" height="1200">
-        </button>
-        <button type="button" class="fighter fighter--p2" data-fighter="p2" data-lock="p2" data-foot-x="0.498" data-foot-y="0.992">
-          <img src="/assets/player2-gemini-one.webp" alt="HAIRCUT GEMINI ONE, sans levier latéral, lame en T exposée, fenêtre gravée HAIRCUT, bobine cuivre" width="337" height="1120">
-        </button>
       </div>
-      <div class="arena__top">
+      <p class="arena__title">CHOISISSEZ VOTRE ARME</p>
+      <div class="arena__tools">
         <button type="button" class="arcade-chip" data-replay data-label-skip="PASSER L'INTRO" data-label-replay="REJOUER L'INTRO">PASSER L'INTRO</button>
-        <p class="arena__title">CHOISISSEZ VOTRE ARME</p>
         <button type="button" class="arcade-chip" data-sound aria-pressed="true">SON ON</button>
       </div>
       <div class="arena__tabs" role="tablist" aria-label="Joueurs">
@@ -134,7 +136,7 @@
         <div class="loadout__actions">
           <button type="button" class="arcade-btn arcade-btn--cyan" data-arcade-add="p1">AJOUTER AU PANIER</button>
           <button type="button" class="arcade-btn arcade-btn--ghost" data-arcade-pack>VOIR LE PACK DUO (P1 + P2)</button>
-          <a class="arcade-btn arcade-btn--ghost" href="#hero" data-arcade-inspect>INSPECTER LE MOTEUR 3D ↓</a>
+          <a class="arcade-btn arcade-btn--ghost" href="#inspection" data-arcade-inspect>INSPECTER LE MOTEUR 3D ↓</a>
         </div>
         <p class="loadout__status" data-status role="status"></p>
       </div>
@@ -149,7 +151,7 @@
         <div class="loadout__actions">
           <button type="button" class="arcade-btn arcade-btn--pink" data-arcade-add="p2">AJOUTER AU PANIER</button>
           <button type="button" class="arcade-btn arcade-btn--ghost" data-arcade-pack>VOIR LE PACK DUO (P1 + P2)</button>
-          <a class="arcade-btn arcade-btn--ghost" href="#hero" data-arcade-inspect>INSPECTER LE MOTEUR 3D ↓</a>
+          <a class="arcade-btn arcade-btn--ghost" href="#inspection" data-arcade-inspect>INSPECTER LE MOTEUR 3D ↓</a>
         </div>
         <p class="loadout__status" data-status role="status"></p>
       </div>
@@ -157,7 +159,7 @@
 
     <section
       class="hero-track"
-      id="hero"
+      id="inspection"
       aria-label="Inspection 3D — Cœur à nu"
       data-scroll-hero
       data-hero-track
@@ -347,7 +349,7 @@
       </a>
       <nav aria-label="Pied de page">
         <a href="#arena">Arène</a>
-        <a href="#hero">Inspection</a>
+        <a href="#inspection">Inspection</a>
         <a href="#duo">La gamme</a>
         <a href="#savoir-faire">Savoir-faire</a>
         <a href="#produit">Boutique</a>
